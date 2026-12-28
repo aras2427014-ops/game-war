@@ -1,6 +1,6 @@
 // All GLSL for the game. One uniform, uL (LEVEL 0..5), switches every visual upgrade live.
 export const COMMON = /* glsl */`
-uniform float uL,uT; uniform vec3 uSun,uSunC,uAmbU,uAmbD,uAmbH; uniform vec3 uCam;uniform float uLK;
+uniform float uL,uT; uniform vec3 uSun,uSunC,uAmbU,uAmbD,uAmbH; uniform vec3 uCam;uniform float uLK,uSnow;uniform vec3 uGC,uRC;
 uniform sampler2D uHeight,uNorm,uSunH,uSky,uTrack,uTop;
 uniform highp sampler3D uN3;
 uniform highp sampler2DShadow uSh,uShW; uniform mat4 uShM,uShWM; uniform float uIsW;
@@ -134,11 +134,11 @@ void main(){vec3 P=vW;
  float dp=abs(P.x-pathX(P.z));float inZ=smoothstep(-170.,-120.,P.z)*smoothstep(40.,12.,P.z);
  float pm=(1.-smoothstep(1.9,3.1,dp+(vn2(P.xz*.35)-.5)*2.2));pm*=inZ;
  if(uL<.5){vec3 n=normalize(cross(dFdx(P),dFdy(P)));if(n.y<0.)n=-n;
-  float alt=P.y;vec3 c=mix(vec3(.13,.47,.07),vec3(.25,.62,.11),pm);
-  c=mix(c,vec3(.27,.115,.045),smoothstep(24.,26.,alt+vn2(P.xz*.04)*10.));c=mix(c,vec3(.93),step(92.,alt+vn2(P.xz*.03)*30.));
+  float alt=P.y;vec3 c=mix(mix(vec3(.62,.40,.16),vec3(.13,.47,.07),uSnow),mix(vec3(.72,.52,.26),vec3(.25,.62,.11),uSnow),pm);
+  c=mix(c,vec3(.27,.115,.045),smoothstep(24.,26.,alt+vn2(P.xz*.04)*10.));c=mix(c,vec3(.93),uSnow*step(92.,alt+vn2(P.xz*.03)*30.));
   gl_FragColor=vec4(c*(.62+.5*max(dot(n,normalize(vec3(.5,.8,.35))),0.)),1.);return;}
  float fz=smoothstep(140.,420.,dist);float n1=mix(fb(P*.35),fb(P*.018),fz),n2=mix(fb(P*2.1),.5,fz);
- if(uL<1.5){float st=smoothstep(.72,.80,Ng.y);vec3 c=mix(vec3(.17,.175,.18)*(.8+.4*step(.5,n1)),vec3(.105,.135,.075),st);c=mix(c,vec3(.22,.205,.18),pm);
+ if(uL<1.5){float st=smoothstep(.72,.80,Ng.y);vec3 c=mix(vec3(.17,.175,.18)*(.8+.4*step(.5,n1)),mix(vec3(.30,.21,.12),vec3(.105,.135,.075),uSnow),st);c=mix(c,vec3(.22,.205,.18),pm);
   gl_FragColor=vec4(c*amb(Ng),1.);return;}
  // base rock: strata, facets, cracks. two sizes at once
  vec3 w=vec3(P.x,P.y*2.6,P.z);float a=vn(w*.55),b=vn(w*1.9+5.),cR=fb(w*.12);
@@ -154,6 +154,7 @@ void main(){vec3 P=vW;
   vec4 t=tx*bw.x+ty*bw.y+tz*bw.z;rB=X*bw.x+Y*bw.y+Z*bw.z;vec3 tc=t.rgb*t.rgb;rock=mix(rock,tc*1.15*(.65+.7*cR),mix(.45,.9,near));rh=mix(rh,rh*.45+t.a*.55,near);
   vec3 dN=vec3(0.,(X.y-.5)*2.,(X.x-.5)*2.)*bw.x+vec3((Y.x-.5)*2.,0.,(Y.y-.5)*2.)*bw.y+vec3((Z.x-.5)*2.,(Z.y-.5)*2.,0.)*bw.z;N=normalize(Ng+dN*.9*(1.-smoothstep(40.,160.,dist)));rr=rB.z;ao=mix(1.,rB.w,near);
   vec4 s=two(P.xz/1.7,7.,k,sB);vec3 sc=s.rgb*s.rgb;snowC=mix(snowC,sc*1.03,.85*near);sh=s.a;}
+ rock*=uRC;snowC*=uGC;if(uSnow<.5)snowC*=.86+.22*n1;
  // dirt track under the snow
  vec3 dirt=mix(vec3(.10,.082,.065),vec3(.19,.165,.135),n2);rock=mix(rock,dirt,pm*.9);rh=mix(rh,n2*.8,pm*.7);
  // snow lies where it can: flat ground a lot, thin above 40 degrees, none on walls or under roofs
@@ -169,9 +170,9 @@ void main(){vec3 P=vW;
  float H=mix(rh*.13,.05+sH+sm*.03,sm)-tk*.055;
  vec3 Nb=bump(mix(N,Ng,sm*.85),P,H*(1.-smoothstep(30.,120.,dist))+mid);
  if(tex>.5)Nb=normalize(Nb+vec3((sB.x-.5),0.,(sB.y-.5))*1.1*sm*near);
- Sf f;f.a=mix(rock*(1.-.5*rim),snowC*(1.-.10*tk),sm);f.r=mix(rr,.62,sm);f.m=0.;f.tr=sm*.06;f.ao=mix(ao,1.,sm)*(1.-.35*tk);f.e=vec3(0);
+ Sf f;f.a=mix(rock*(1.-.5*rim),snowC*(1.-.10*tk),sm);f.r=mix(rr,mix(.9,.62,uSnow),sm);f.m=0.;f.tr=sm*.06*uSnow;f.ao=mix(ao,1.,sm)*(1.-.35*tk);f.e=vec3(0);
  vec3 c=lit(f,P,Nb,V,Ng);
- if(uL>2.5&&sm>.5&&dist<30.){ // single sparkles that change as you move
+ if(uL>2.5&&uSnow>.5&&sm>.5&&dist<30.){ // single sparkles that change as you move
   vec3 g=floor(P*150.);float r=h1(g);if(r>.9965){vec3 rn=normalize(vec3(h1(g+3.)-.5,.55,h1(g+7.)-.5));float sp=pow(max(dot(reflect(-V,rn),uSun),0.),160.);c+=uSunC*sp*3.5*sunVis(P,Ng)*(1.-smoothstep(12.,30.,dist));}}
  gl_FragColor=vec4(c,1.);}`;
 
@@ -183,7 +184,11 @@ void main(){mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
  m=m*instanceMatrix;
 #endif
- float sc=length(m[1].xyz);vP=position*sc;vNL=normal;vC=aCol;vM=aM;vU=uv;vI=iData;vec4 w=m*vec4(position,1.);vN=normalize(mat3(m)*normal);
+ float sc=length(m[1].xyz);vP=position*sc;vNL=normal;vC=aCol;vM=aM;vU=uv;vI=iData;
+#ifdef USE_INSTANCING
+ if(iData.w>.5&&(aM.x==10.||aM.x==13.||aM.x==0.)){vec3 tm=iData.w<1.5?vec3(.03,.20,.62):vec3(.66,.13,.02);vC=mix(vC,tm,aM.x==10.?.8:aM.x==13.?1.:.6);}
+#endif
+vec4 w=m*vec4(position,1.);vN=normalize(mat3(m)*normal);
  vF=0.;
 #ifdef TREE
  float d=distance(m[3].xz,uCam.xz)*uLK;vF=smoothstep(70.,84.,d);float y=position.y;
@@ -201,7 +206,7 @@ void main(){float M=floor(vM.x+.5),ed=vM.y;vec3 N=normalize(vN);if(!gl_FrontFaci
  if(M==11.&&uL>.5){float a=needle(vU);if(dist<45.&&a<.5)discard;}
  if(uL<.5){gl_FragColor=vec4(vC*(.66+.46*max(dot(N,normalize(vec3(.5,.8,.35))),0.)),1.);if(M==13.)gl_FragColor.rgb=vC;return;}
  vec3 e=vec3(0);
- if(M==13.){float g=vI.y;gl_FragColor=vec4(vec3(6.,.35,.16)*(.6+g*1.6),1.);if(uL<1.5)gl_FragColor.rgb=vec3(.9,.08,.05);return;}
+ if(M==13.){float g=vI.y;vec3 ey=vI.w>.5&&vI.w<1.5?vec3(.5,2.4,6.5):vec3(6.,.35,.16);gl_FragColor=vec4(ey*(.6+g*1.6),1.);if(uL<1.5)gl_FragColor.rgb=ey*.15;return;}
  if(M==17.){gl_FragColor=vec4(uL<2.5?vec3(1.,.08,.03):vec3(14.,1.,.5),1.);return;}
  if(M==14.){vec3 R=reflect(-V,N);float f=.04+.96*pow(1.-abs(dot(N,V)),5.);vec3 k=uL<2.5?uAmbU:skyL(vec3(R.x,max(R.y,.02),R.z),1.);gl_FragColor=vec4(k*f+vec3(.02,.035,.05)*uAmbU*.4,.10+f*.5);return;}
  vec3 col=vC;
@@ -223,9 +228,10 @@ void main(){float M=floor(vM.x+.5),ed=vM.y;vec3 N=normalize(vN);if(!gl_FrontFaci
  }else if(M==3.||M==4.||M==12.){s.r=.82;s.a=col*(.7+.6*n1);if(M==3.){s.a=mix(s.a,vec3(.12,.065,.035),ed*smoothstep(.4,.6,n1)*.6);s.r=.6;}H=(M==4.?(sin(bu.x*400.)*sin(bu.y*400.))*.00006:fb(q*22.)*.0012);s.tr=M==4.?.05:0.;
  }else if(M==6.){s.a=vec3(.29,.29,.285)*(.65+.6*n1)*(col/.3);float st=smoothstep(.5,.85,fb(vec3(q.x*5.,q.y*.4,q.z*5.)));s.a*=1.-.5*st;float l=smoothstep(.04,0.,abs(fract(q.y*6.)-.5)-.0);s.a*=1.-.12*l;s.r=.9;H=n2*.012-l*.004;
  }else if(M==7.){float c=fb(vec3(q.x*9.,q.y*2.,q.z*9.));s.a=col*(.45+1.1*c);s.r=.92;H=c*.03;
- }else if(M==8.){vec3 w=vW*vec3(1.,2.4,1.);float a=vn(w*1.1),b=vn(w*4.);s.a=mix(vec3(.05,.053,.06),vec3(.155),a*.6+n1*.4)*(.7+.5*b);H=(a*.5+b*.2)*.10;s.r=.75;
+ }else if(M==8.){vec3 w=vW*vec3(1.,2.4,1.);float a=vn(w*1.1),b=vn(w*4.);s.a=mix(vec3(.05,.053,.06),vec3(.155),a*.6+n1*.4)*(.7+.5*b)*uRC;H=(a*.5+b*.2)*.10;s.r=.75;
  }else if(M==9.){s.m=1.;s.a=col*(.7+.5*n1);s.r=.3;
  }else if(M==11.){s.a=mix(vec3(.012,.028,.016),vec3(.035,.062,.030),vU.y)*(.7+.6*vI.z);s.r=.75;s.tr=.55;s.ao=.5+.5*ed;
+ }else if(M==18.){float g=fb(vec3(vP.x*90.,vP.y*70.,vP.z*7.)+fb(vP*14.)*2.);s.a=col*(.45+1.0*g);s.a=mix(s.a,col*1.7,ed*smoothstep(.5,.7,n2)*.35);s.r=.38+.25*g;H=g*.0003;
  }else if(M==16.){s.a=col*(.6+.7*vU.y);s.r=.9;s.tr=.6;}
  // pictures, projected from three sides at real size
  if(uL>4.5&&lay>=0.){vec3 w=pow(an,vec3(5.));w/=w.x+w.y+w.z;vec3 p=vP/ts+vI.x*3.7;
@@ -237,7 +243,7 @@ void main(){float M=floor(vM.x+.5),ed=vM.y;vec3 N=normalize(vN);if(!gl_FrontFaci
   else if(M==10.){s.a=mix(c*(col/.045),old,ed*.5);s.m=max(smoothstep(.2,.4,lm),om*ed);s.r=B.z;}
   else if(M==6.){s.a=c*(col/.3);s.r=B.z;}
   else if(M==7.){s.a=c*(col/.1);s.r=B.z;}
-  else if(M==8.){s.a=mix(c*1.2,old,.3);s.r=B.z;}
+  else if(M==8.){s.a=mix(c*1.2*uRC,old,.3);s.r=B.z;}
   else if(M==3.){s.a=mix(c,vec3(.13,.07,.04),ed*.3)*(col/.03);s.r=B.z;}
   else if(M==4.){s.a=c*(col/vec3(.05,.08,.14));s.r=B.z;}
   else{s.a=c;s.r=B.z;}
@@ -245,14 +251,14 @@ void main(){float M=floor(vM.x+.5),ed=vM.y;vec3 N=normalize(vN);if(!gl_FrontFaci
   // local tangent offset to world through the interpolated frame
   vec3 L0=normalize(vNL);d-=L0*dot(d,L0);vec3 dW=N*0.;{vec3 up=abs(L0.y)<.9?vec3(0,1,0):vec3(1,0,0);vec3 lt=normalize(cross(up,L0)),lb=cross(L0,lt);vec3 dpx=dFdx(vP),dpy=dFdy(vP),dwx=dFdx(vW),dwy=dFdy(vW);float a=dot(dpx,lt),b=dot(dpx,lb),c2=dot(dpy,lt),e2=dot(dpy,lb),dt=a*e2-b*c2;if(abs(dt)>1e-14){vec3 T=(dwx*e2-dwy*b)/dt,Bn=(dwy*a-dwx*c2)/dt;dW=T*dot(d,lt)+Bn*dot(d,lb);}}
   N=normalize(N+dW*(1.9)*(1.-smoothstep(20.,60.,dist)));H*=.35;
-  if(uIsW>.5&&(M==1.||M==2.||M==3.)){ // frost on the metal, melted drops, snow in the seams of the glove
+  if(uIsW>.5&&uSnow>.5&&(M==1.||M==2.||M==3.)){ // frost on the metal, melted drops, snow in the seams of the glove
    float fr=smoothstep(.54,.68,fb(vP*46.)+.18*max(Ng.y,0.)+.08*ed-.05)*(M==3.?.26:.30);s.a=mix(s.a,vec3(.72,.76,.82),fr);s.m*=1.-fr;s.r=mix(s.r,.7,fr);
    if(M!=3.){vec2 g=bu*ts/.012;vec2 c=floor(g),f=fract(g)-.5+(vec2(h2(c+3.),h2(c+9.))-.5)*.5;float rr=.09+.16*h2(c+5.);float dr=step(.86,h2(c))*smoothstep(rr,rr-.05,length(f));s.r=mix(s.r,.06,dr);H+=dr*.0009;s.a*=1.-.3*dr;}}
  }
  N=bump(N,vW,H);
  if(M==15.){s.a=col;s.r=.7;s.m=0.;}
  // snow on props, trees and rocks
- if(uIsW<.5&&M!=10.&&M!=9.&&M!=1.&&M!=2.&&M!=15.){float cov=1.;vec2 tu=(vW.xz-vec2(-32.,-120.))/vec2(64.,128.);
+ if(uIsW<.5&&uSnow>.5&&M!=10.&&M!=9.&&M!=1.&&M!=2.&&M!=15.){float cov=1.;vec2 tu=(vW.xz-vec2(-32.,-120.))/vec2(64.,128.);
   if(M!=11.&&M!=7.&&all(greaterThan(tu,vec2(0)))&&all(lessThan(tu,vec2(1)))){float top=30.-texture(uTop,tu).r*60.;cov=1.-smoothstep(.35,.7,top-vW.y);}
   float nz=fb(vW*1.6);float up=M==11.?Ng.y*.5+.42:Ng.y;float k=smoothstep(.52,.80,up+(nz-.5)*.6)*cov;float qh=k*1.5-n2*.9-.12;float sm=smoothstep(0.,.16,qh);if(M==11.)sm=smoothstep(.50,.70,nz*.65+.34*vU.y*max(N.y,0.)+.12)*.92;if(M==16.)sm*=.25;
   s.a=mix(s.a*(1.-.4*smoothstep(-.2,0.,qh)*(1.-sm)*step(M,10.)),vec3(.80,.82,.86),sm);s.r=mix(s.r,.65,sm);s.m*=1.-sm;s.tr*=1.-.6*sm;N=normalize(mix(N,Ng,sm*.7));}

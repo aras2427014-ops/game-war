@@ -174,7 +174,7 @@ export function stalks(seed){const r=rng(seed),b=new B();b.mt(16,.30,.20,.09);fo
   if(i%2)for(let k=0;k<4;k++){const o=q[0],n=V(c,.4,s);b.tri(o.clone(),o.clone().add(V((r()-.5)*.05,-.05-r()*.07,(r()-.5)*.05)),o.clone().add(V((r()-.5)*.05,.05,(r()-.5)*.05)),n,n,n,0,0,0,[0,.8],[0,1],[1,1]);}}return b;}
 
 // ---------- props of the cable-car station. returns detailed + toy meshes and colliders ----------
-export function props(hAt,pathX,pathY){
+export function props(hAt,pathX,pathY,map){
  const b=new B(),t=new B(),C=[],r=rng(77),Z=Math.PI/2;const RED=[.33,.045,.03],GREY=[.3,.3,.3],YEL=[.55,.33,.03],RUST=[.20,.045,.025],tg=[.33,.34,.39];
  const place=(x,z,ry,f,y)=>{y=y??hAt(x,z);b.group(x,y,z,0,ry,0);t.group(x,y,z,0,ry,0);f();};
  const box=(x,z,ry,w,d,y0,y1)=>C.push({x,z,c:Math.cos(ry),s:Math.sin(ry),hw:w/2,hd:d/2,y0,y1});
@@ -188,6 +188,56 @@ export function props(hAt,pathX,pathY){
  const crate=(x,z,ry,s,oy=0)=>place(x,z,ry,()=>{const y=hAt(x,z);b.mt(7,.17,.11,.06);for(let i=0;i<5;i++)for(const q of[-1,1]){b.at(q*s*.47,oy+s*(.1+i*.2),0).box(.03,s*.185,s*.94,.006);b.at(0,oy+s*(.1+i*.2),q*s*.47).box(s*.94,s*.185,.03,.006);}for(let i=0;i<5;i++)b.at(s*(-.4+i*.2),oy+s*.985,0).box(s*.185,.03,s*.98,.006);for(const q of[-1,1])for(const w of[-1,1]){b.at(q*s*.49,oy+s*.5,w*s*.49).box(.07,s,.07,.008);}for(const q of[-1,1])b.at(q*s*.5,oy+s*.5,0,.78).box(.025,.08,s*1.15,.006);t.mt(0,...tg).at(0,oy+s/2,0).box(s,s,s,0,true);if(!oy)box(x,z,ry,s,s,y-1,y+s);});
  const lattice=(H,w0,w1)=>{const L=9;const q=(k,i)=>{const w=(w0+(w1-w0)*i/L)/2;return V([-w,w,w,-w][k],H*i/L,[-w,-w,w,w][k]);};b.mt(5,...RUST).at();for(let k=0;k<4;k++){b.tube([q(k,0).add(V(0,-1,0)),q(k,L)],.075,6);for(let i=0;i<L;i++){b.tube([q(k,i),q((k+1)%4,i+1)],.032,5);b.tube([q((k+1)%4,i),q(k,i+1)],.032,5);b.tube([q(k,i+1),q((k+1)%4,i+1)],.035,5);}b.mt(6,...GREY).at(q(k,0).x,.05,q(k,0).z).box(.7,.7,.7,.04);b.mt(5,...RUST).at();}};
  const pylon=(x,z)=>place(x,z,0,()=>{lattice(15,2.6,1.1);b.at(0,15.1,0).box(5.6,.3,.5,.03);b.at(0,15.7,0).box(4.6,.16,.3,.02);for(const s of[-1,1])for(let i=0;i<5;i++)b.mt(2,.12,.12,.12).at(s*2.5,15.45,-.9+i*.45,0,0,Z).cyl(.19,.10,18,.02);b.mt(5,...RUST);for(const s of[-1,1])b.at(s*2.5,15.3,0).box(.12,.12,2.3,.02);t.mt(0,...tg).at(0,7.5,0).box(1.1,16,1.1,0,true);t.at(0,15.2,0).box(5,.6,.8,0,true);for(const a of[-1,1])for(const c of[-1,1])cir(x+a*1.3,z+c*1.3,.4,9);});
+ // a solid block that is drawn, casts shadow and stops bullets: walls, floors, steps
+ const solid=(x,z,ry,w,h,d,mat,col,y0=0,bv=.03)=>{const y=map.arena?1.8:hAt(x,z),q=y0?0:.9;b.group(x,y+y0,z,0,ry,0).mt(mat,...col).at(0,(h-q)/2,0).box(w,h+q,d,bv);t.group(x,y+y0,z,0,ry,0).mt(0,...tg).at(0,(h-q)/2,0).box(w,h+q,d,0,true);box(x,z,ry,w,d,y+y0-q,y+y0+h);};
+ const sand=(x,z,ry,n=4)=>place(x,z,ry,()=>{const y=hAt(x,z);b.mt(4,.20,.17,.11);for(let k=0;k<4;k++)for(let i=0;i<n-(k%2);i++)b.at((r()-.5)*.05,.12+k*.23,(i-(n-1-(k%2))/2)*.62,0,(r()-.5)*.16,0).box(.46,.25,.64,.10);t.mt(0,...tg).at(0,.45,0).box(.46,.95,n*.62,0,true);box(x,z,ry,.5,n*.62,y-1,y+.94);});
+ // both halves of an arena are the same, turned half a circle round the middle
+ const two=f=>{for(const s of[1,-1])f((x,z)=>[x*s,-56+z*s],s>0?0:Math.PI);};
+ // a flat-roofed house you can walk through; outside steps lead up to the roof
+ const house=(p,x,z,ry,w,d,col,steps=1)=>{const H=2.9,T=.34,c=Math.cos(ry),s=Math.sin(ry),W=(lx,lz,ww,hh,dd,y0=0,m=6,k=col)=>{const[X,Z]=p(x+c*lx+s*lz,z-s*lx+c*lz);solid(X,Z,ry+(p(0,0)[0]===p(1,0)[0]?0:p(1,0)[0]<0?Math.PI:0),ww,hh,dd,m,k,y0);};
+  const wood=[.15,.09,.045];
+  for(const q of[-1,1]){ // long sides: a door on one end, a window on the other
+   const g=q*w/2,a=-d/2+1.1,e=a+1.3,f=d/2-2.3,h=d/2-1.1;W(g,(-d/2+a)/2*1,T,H,a+d/2);W(g,(e+f)/2,T,H,f-e);W(g,(h+d/2)/2,T,H,d/2-h);W(g,(a+e)/2,T,H-2.15,1.3,2.15);W(g,(f+h)/2,T,1.0,1.2);W(g,(f+h)/2,T,H-2.1,1.2,2.1);
+   W(g,(a+e)/2,T+.1,.12,1.5,2.1,7,wood);W(g,(f+h)/2,T+.14,.08,1.4,1.0,7,wood);}
+  for(const q of[-1,1])W(0,q*(d/2-T/2),w-T,H,T);
+  W(0,0,w+.5,.26,d+.5,H,6,col.map(v=>v*.85));for(let i=0;i<Math.floor(d/1.1);i++)for(const q of[-1,1]){const[X,Z]=p(x+c*q*(w/2+.42)+s*(-d/2+.7+i*1.1),z-s*q*(w/2+.42)+c*(-d/2+.7+i*1.1));b.group(X,1.8+H-.13,Z,0,ry,0).mt(7,...wood).at(0,0,0,0,0,Z0).cyl(.09,.5,10,.01);}
+  for(const q of[-1,1])W(q*(w/2+.05),0,.24,.5,d+.3,H+.26);W(0,-d/2-.05,w+.2,.5,.24,H+.26);
+  if(steps)for(let i=0;i<10;i++)W(-w/2+.4+i*.5,d/2+.62,.52,(i+1)*.316,1.1,0,6,col.map(v=>v*.9));};
+ const Z0=Math.PI/2;
+ if(map.arena){
+  if(map.id==='yard'){const BL=[.06,.12,.17],YL=[.30,.20,.05],GR=[.07,.13,.08];
+   two((p,a)=>{const K=(x,z,ry,c)=>container(...p(x,z),ry+a,c),R=(x,z,ry)=>barrier(...p(x,z),ry+a),Cx=(x,z,ry,s)=>crate(...p(x,z),ry+a,s);
+    K(-20,17,0,RED);K(-17.2,17,0,BL);K(-9,20.5,Z,YL);K(9,15.5,Z,GR);K(20,19,.12,BL);K(-21,2.8,.05,YL);K(-10.5,7.2,Z,RED);K(14.5,5.4,0,RED);K(22.3,7,0,GR);
+    R(0,18,Z);R(3.2,9.8,.3);R(-4.6,13.2,-.2);R(18.4,12.6,Z);R(-14.6,1.8,.1);R(8.6,2,.1);
+    Cx(-14.6,12.6,.2,1.2);Cx(-13.3,12.9,.5,.8);Cx(5.2,16.0,.1,.8);Cx(17,8.6,.3,.85);Cx(12.6,2.9,.2,1.1);Cx(12.7,1.8,.6,.8);Cx(-6.6,5.2,.4,.85);
+    barrel(...p(3.9,16.5),RED,0);barrel(...p(4.4,17.2),[.07,.12,.15],0);barrel(...p(-17,8.4),YL,0);barrel(...p(-16.3,8.9),RED,0);barrel(...p(20.4,2.4),RED,1);
+    sand(...p(0,24.5),Z+a,6);sand(...p(-24,11),a,4);sand(...p(24.5,14),a,4);});
+   // the tower in the middle: two flights of steps up to a covered platform
+   const c=[.30,.30,.30],S=(x,z,w,h,d,y0=0,m=6,k=c)=>solid(x,-56+z,0,w,h,d,m,k,y0);
+   for(const x of[-2.6,2.6])for(const z of[-2.6,2.6])S(x,z,.5,3.0,.5);S(0,0,6,.3,6,3.0);
+   for(const s of[-1,1]){for(let i=0;i<11;i++)S(s*(3.55),s*(-5.3+i*.62)-0,1.1,(i+1)*.3,.64);S(s*2.95,s*-1.6,.14,.9,2.6,3.3,5,YEL);S(0,s*2.95,5.8,.9,.14,3.3,5,YEL);for(const z of[-2.7,2.7])S(s*2.7,z,.16,2.5,.16,3.3,5,RUST);}
+   S(0,0,6.4,.14,6.4,5.8,5,[.12,.13,.14]);S(0,0,1.3,1,1.3,3.3,6,c);barrel(-1.2,-56.6,RED,0);barrel(1.2,-55.2,[.07,.12,.15],0);
+  }else if(map.id==='village'){const A=[.36,.27,.18],Bc=[.42,.34,.25],Cc=[.30,.24,.18],ST=[.26,.25,.23];
+   two((p,a)=>{house(p,-14,14,0,6.4,8.5,A);house(p,3,17.5,Z,5.8,7.6,Bc);house(p,17.5,10,0,6,8,Cc);house(p,-19,-1,0,5.4,6.6,Bc,0);
+    const w=(x,z,ry,L,h=1.5)=>solid(...p(x,z),ry+a,.4,h,L,6,ST);
+    w(-7.4,9.6,0,7);w(-9.2,6,Z,4);w(10.8,13.4,0,5,1.1);w(11.8,4.6,Z,4.4);w(-13,3.6,Z,5,1.1);w(24.5,1.5,0,6,1.2);w(9.6,24,Z,7,1.2);w(-22,23,Z,6);
+    crate(...p(-9.8,15),.2+a,.9);crate(...p(-9.7,16.2),.5+a,.8);crate(...p(12.6,17),.4+a,1.0);crate(...p(6.6,5.6),.3+a,.85);crate(...p(-3.4,9.5),.7+a,.8);crate(...p(22.8,12),a,.9);
+    barrel(...p(-2.2,13.6),RED,0);barrel(...p(13.8,3.8),[.07,.12,.15],0);barrel(...p(-15.8,4.4),RUST,0);sand(...p(-3.5,24.6),Z+a,5);sand(...p(4.4,1.7),.5+a,4);});
+   // the well in the square
+   place(0,-56,0,()=>{const y=1.8;b.mt(6,...ST).at(0,.35,0).lathe([[0,-1.2],[1.25,-1.2],[1.25,.42],[1.18,.5],[.95,.5],[.9,.42],[.9,-.5],[0,-.5]],28);b.mt(7,.15,.09,.045);for(const s of[-1,1])b.at(s*1.05,1.4,0).cyl(.08,2.4,10,.01);b.at(0,2.5,0,0,0,Z).cyl(.07,2.5,10,.01);b.mt(7,.15,.09,.045).at(0,1.75,0).cyl(.16,.34,14,.01);b.mt(2,.04,.04,.04).at(0,2.2,0).cyl(.012,.7,6,.001);t.mt(0,...tg).at(0,.4,0).box(2.2,.9,2.2,0,true);cir(0,-56,1.25,.85);},1.8);
+  }else{const M1=[.44,.26,.14],M2=[.36,.21,.11],W=(p,a)=>(x,z,ry,w,h,d,y0=0,c=M1)=>solid(...p(x,z),ry+a,w,h,d,6,c,y0,.07);
+   two((p,a)=>{const q=W(p,a);
+    // broken walls of an old fort, a gate, columns, a raised terrace with steps
+    q(-13,8,0,.8,3.2,7);q(-13,3.4,0,.8,1.6,2.4);q(-9.6,11.4,0,6,2.4,.8);q(-5.6,11.4,0,2,1.1,.8);q(9,7.5,0,.8,3.4,5);q(9,3.6,0,.8,1.3,2.8);q(13,10,0,8,2.7,.8);q(18.4,10,0,2.8,1.2,.8);
+    q(-20,18,0,8,1.5,7,0,M2);for(let i=0;i<4;i++)q(-15.7+i*.5,18,0,.55,1.5-(i+1)*.3,2.6,0,M2);q(-22.6,14.9,0,2.8,1,.6,1.5);q(-18,14.9,0,2.2,1,.6,1.5);
+    q(3.5,20.5,0,.9,4.2,.9);q(-1.5,20.5,0,.9,4.2,.9);q(1,20.5,0,6.4,.7,1.1,4.2);
+    for(const[x,z,h]of[[17,18,3.6],[21,18,1.4],[17,22,2.2],[21,22,3.9],[-20,4,2.8],[-22.5,-2,1.3],[22,3.5,3.1]]){solid(...p(x,z),a,1.3,.3,1.3,6,M2,0);b.group(p(x,z)[0],1.8,p(x,z)[1]).mt(6,...M1).at(0,h/2,0).cyl(.42,h,24,.03);t.group(p(x,z)[0],1.8,p(x,z)[1]).mt(0,...tg).at(0,h/2,0).box(.8,h,.8,0,true);cir(...p(x,z),.45,h);}
+    crate(...p(-15.4,9.6),.3+a,1);crate(...p(6.8,9),.2+a,.85);crate(...p(12.2,8.3),.5+a,.9);sand(...p(1,14.2),Z+a,5);sand(...p(-6,5),.4+a,4);sand(...p(15.6,3.6),Z-.3+a,4);sand(...p(23.6,13),a,4);
+    barrel(...p(-8,9.9),RUST,0);barrel(...p(20,8.6),RED,1);});
+   const q=(x,z,ry,w,h,d,y0=0,c=M2)=>solid(x,-56+z,ry,w,h,d,6,c,y0,.07);q(0,0,0,7,1.2,7);for(const s of[-1,1]){for(let i=0;i<3;i++)q(0,s*(3.75+i*.5),0,3,1.2-(i+1)*.3,.55);q(s*2.8,s*2.2,0,.8,2.6,2,1.2,M1);q(s*2.2,s*-2.8,0,2,1.1,.8,1.2,M1);}q(0,0,Math.PI/4,1.2,1.3,1.2,1.2,M1);
+  }
+  b.group();t.group();return{real:b,toy:t,C};
+ }
  const PY=[[12.5,26],[14.5,-38],[13,-101],[20,-168]];PY.forEach(p=>pylon(...p));
  b.group().mt(2,.04,.04,.042);for(let i=0;i<PY.length-1;i++)for(const s of[-2.5,2.5]){const[a,c]=[PY[i],PY[i+1]],ya=hAt(...a)+15.62,yc=hAt(...c)+15.62;b.at().tube([...Array(22)].map((_,k)=>{const q=k/21;return V(a[0]+(c[0]-a[0])*q+s,ya+(yc-ya)*q-3.2*4*q*(1-q),a[1]+(c[1]-a[1])*q);}),.035,5);}
  // cable cabins

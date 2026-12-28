@@ -1,0 +1,33 @@
+# Builds the game and puts it on GitHub Pages, once Pages is switched on
+# (repository Settings > Pages > Source: GitHub Actions). Until then it only builds.
+name: Play page
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node build.mjs && mkdir -p out && cp index.html out/
+      - id: on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "pages=yes" >> "$GITHUB_OUTPUT"; else echo "GitHub Pages is off, nothing to deploy"; fi
+      - if: steps.on.outputs.pages == 'yes'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - if: steps.on.outputs.pages == 'yes'
+        id: deploy
+        uses: actions/deploy-pages@v4

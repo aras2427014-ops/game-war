@@ -19,5 +19,10 @@ const scenes={
  reload(){start();go(20);G.wp.mag=3;G.reload();go(48);},
  up(){start();G.pl.z=-45;G.pl.x=-4;go(2);G.fog(0,175);G.pl.yaw=0;G.pl.pitch=.12;},
  sun(){start();G.pl.z=-20;go(2);G.fog(0,175);G.pl.yaw=.8;G.pl.pitch=.16;},
+ // arenas: a look from a spawn point, from above, and each gun from the hip and through its sight
+ spawn(){start();go(20);G.fog(.2,-12);},
+ top(){start();go(2);G.fog(0,175);G.gun_(false);G.pl.x=G.pl.px=0;G.pl.z=G.pl.pz=-22;G.pl.y=G.pl.py=30;G.pl.yaw=0;G.pl.pitch=-.85;},
+ mid(){start();go(2);G.fog(0,175);G.pl.x=G.pl.px=9;G.pl.z=G.pl.pz=-43;G.pl.yaw=.6;G.pl.pitch=.02;},
+ ...Object.fromEntries([1,2,3,4,5].flatMap(i=>[['g'+i,()=>{start();go(5);G.fog(0,175);G.pick(i);go(60);}],['a'+i,()=>{start();go(5);G.fog(0,175);G.pick(i);go(40);G.input.ads=1;go(70);}],['f'+i,()=>{start();go(5);G.fog(0,175);G.pick(i);go(60);G.input.fire=1;go(1);G.input.fire=0;}]])),
  bot(){start();go(3);G.fog(0,175);G.addRobot(G.pl.x+.3,G.pl.z-2.6);go(3);G.pl.yaw=0;G.pl.pitch=-.10;}
 };

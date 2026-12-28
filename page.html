@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl"><head><meta charset="utf-8"><title>چیایێ سەرمایێ</title>
-<meta name="claude:search" content="A first person shooter that runs in the browser, in Badini Kurdish. The player holds a snowy mountain ridge against five waves of robots in rolling fog. Keys 0 to 5 switch the graphics live from flat toy shapes to a realistic winter sunrise. Also: FPS, 3D game, three.js, robot shooter, graphics levels demo.">
+<meta name="claude:search" content="A first person shooter that runs in the browser, in Badini Kurdish. The player holds a snowy mountain ridge against five waves of robots in rolling fog, alone or with friends, or fights friends in a duel or in teams on four maps with six guns. Keys 0 to 5 switch the graphics live from flat toy shapes to a realistic winter sunrise. Also: FPS, 3D game, three.js, robot shooter, graphics levels demo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +11,7 @@ body{position:fixed;inset:0;overflow:hidden;background:#1a2233;color:var(--ink);
 button,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .scr{position:absolute;inset:0;display:none;padding:max(24px,env(safe-area-inset-top)) max(clamp(20px,5vw,72px),env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(clamp(20px,5vw,72px),env(safe-area-inset-left));overflow:auto}
-body[data-s=menu] #menu,body[data-s=pause] #pause,body[data-s=dead] #end,body[data-s=win] #end{display:flex}
+body[data-s=menu] #menu,body[data-s=multi] #multi,body[data-s=lobby] #lobby,body[data-s=pause] #pause,body[data-s=dead] #end,body[data-s=win] #end{display:flex}
 #menu{flex-direction:column;justify-content:space-between;gap:24px;background:linear-gradient(270deg,#0a1020d0,#0a102070 38%,#0a102000 66%),linear-gradient(0deg,#0a1020b0,#0a102000 34%)}
 h1{font-weight:900;font-size:clamp(46px,9vw,112px);line-height:1.12;max-width:7em;text-shadow:0 2px 30px #0a102080}
 h2{font-weight:900;font-size:clamp(38px,6vw,64px);line-height:1.15}
@@ -20,9 +20,9 @@ h2{font-weight:900;font-size:clamp(38px,6vw,64px);line-height:1.15}
 .sec{padding:8px 22px;background:#fdf6ee22;border-radius:4px;font-weight:600}.sec:hover{background:#fdf6ee3a}
 .keys{display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px;font-size:15px;justify-content:start}.keys b{direction:ltr;display:inline-block;font-weight:600;color:#fff;margin-left:7px}.keys span{opacity:.86;white-space:nowrap}
 .lv{display:flex;gap:3px;max-width:680px}.lv button{flex:1 1 0;min-width:0;background:#0a102088;padding:5px 2px;line-height:1.35;border-bottom:3px solid #fdf6ee44}.lv b{display:block;font-size:20px;font-weight:900}.lv span{font-size:13px}.lv button:hover{background:#0a1020c8}.lv [aria-pressed=true]{background:var(--ink);color:var(--dk);border-color:var(--red)}
-.lab{font-size:15px;font-weight:600;margin-bottom:6px}
+.lab{text-shadow:0 1px 6px #000c;font-size:15px;font-weight:600;margin-bottom:6px}
 .foot{display:flex;gap:28px 48px;align-items:end;flex-wrap:wrap}.foot>div:first-child{flex:1 1 420px}
-#pause,#end{flex-direction:column;justify-content:center;gap:18px;background:#0a1020b8}
+#pause,#end,#multi,#lobby{flex-direction:column;justify-content:center;gap:18px;background:#0a1020b8}
 .row{display:flex;gap:12px;flex-wrap:wrap}.set{display:grid;grid-template-columns:auto minmax(120px,260px);gap:10px 18px;align-items:center;justify-content:start}.set select{font-size:16px;background:#0a1020;border:1px solid #fdf6ee66;padding:8px;border-radius:4px;min-height:44px}.set input{accent-color:var(--red);min-height:44px;width:100%}
 .nums{display:flex;gap:36px}.nums b{display:block;font-size:38px;font-weight:900;line-height:1.2}
 #hud{display:none;position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 5px #000b}body[data-s=play] #hud{display:block}
@@ -45,19 +45,36 @@ h2{font-weight:900;font-size:clamp(38px,6vw,64px);line-height:1.15}
 @media(orientation:portrait){#tc button{translate:0 -84px}}
 @media(max-width:700px){.keys{grid-template-columns:repeat(2,auto)}.tl{gap:14px}.tl b{font-size:20px}#menu p{font-size:17px}.lv span{font-size:11.5px}#lvl{top:74px}.touch #pz{top:140px}}
 @media(max-height:480px){h1{font-size:44px}#menu p{margin:2px 0 10px}.lv span{display:none}#tc [data-k=fire]{bottom:34px}#tc [data-k=ads]{bottom:30px}#tc [data-k=rel]{bottom:104px}#tc [data-k=jump]{bottom:136px}}
+.maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:760px}.maps button{text-align:right;padding:34px 12px 8px;border-bottom:4px solid #fdf6ee44;line-height:1.35;background:linear-gradient(#0000,#0a1020d0 60%),var(--m)}.maps b{display:block;font-size:18px;font-weight:900}.maps span{font-size:13px}.maps button:hover{filter:brightness(1.15)}.maps [aria-pressed=true]{border-color:var(--red);outline:2px solid var(--ink)}
+.m-ridge{--m:linear-gradient(#6d86ab,#e0bd97)}.m-yard{--m:linear-gradient(#8fb0cf,#7c2a20)}.m-village{--m:linear-gradient(#5b5f96,#ea9455)}.m-desert{--m:linear-gradient(#86b6dc,#cf9350)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{padding:6px 16px;background:#0a1020aa;border-bottom:3px solid #fdf6ee44}.seg [aria-pressed=true]{background:var(--ink);color:var(--dk);border-color:var(--red)}button:disabled{cursor:default}.go:disabled{background:#8d8a88}
+#multi input{font:inherit;font-size:19px;color:var(--ink);background:#0a1020;border:1px solid #fdf6ee88;border-radius:4px;padding:8px 12px;min-height:50px;width:100%;-webkit-user-select:text;user-select:text}#cd{direction:ltr;text-align:center;letter-spacing:.2em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:760px;align-items:end}#er{min-height:1.6em;color:#ffc2b4;max-width:44em}#ro{font-size:46px;font-weight:900;line-height:1.1;letter-spacing:.12em;direction:ltr;display:inline-block;-webkit-user-select:text;user-select:text}
+#multi,#lobby{justify-content:safe center}#pl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}#pl li{background:#0a1020aa;padding:6px 14px;border-radius:4px;display:flex;gap:10px;align-items:center}.t0{box-shadow:inset 0 -4px #3d86ff}.t1{box-shadow:inset 0 -4px #ff6a2e}.sm{font-size:13px;padding:2px 10px;background:#fdf6ee22;border-radius:4px}
+#bd,#fb{min-width:170px}#bd{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 78px);right:max(20px,env(safe-area-inset-right));background:#0a1020a6;padding:6px 12px;border-radius:4px;font-size:14px;display:none}.net #bd{display:block}#bd div,#fb div{display:flex;justify-content:space-between;gap:20px;padding:1px 6px}#bd .me,#fb .me{font-weight:900;background:#fdf6ee22}#bd b,#fb b{direction:ltr}#fb{max-width:420px;font-size:18px}#bd p,#fb p{font-weight:900;text-align:center}
+#fd{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 96px);left:max(20px,env(safe-area-inset-left));font-size:14px;text-align:left}#fd div{background:#0a1020a6;padding:2px 10px;margin-bottom:3px;border-radius:4px;width:fit-content}
+.tag{position:absolute;left:0;top:0;font-size:14px;font-weight:600;color:#bcd9ff;white-space:nowrap}#down{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:900}.down #down{display:flex}#dn{font-size:72px;line-height:1.1}
+.br{flex-wrap:wrap}.br #wn{flex-basis:100%;font-size:15px;text-align:left;margin-bottom:-8px}#scope{position:absolute;inset:0;background:linear-gradient(#000,#000) center/1.5px 100% no-repeat,linear-gradient(#000,#000) center/100% 1.5px no-repeat,radial-gradient(circle at center,#0000 0 39vmin,#000 39.4vmin)}
+#tc [data-k=gun]{right:190px;bottom:140px}.touch #fd{top:130px}.touch #wn{display:none}
+@media(max-width:700px){.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.maps button{padding-top:12px}.two{grid-template-columns:minmax(0,1fr)}#bd{top:72px;font-size:12px;min-width:130px}.touch #fd{top:200px}#menu{justify-content:flex-start}}
+@media(max-height:480px){.maps button{padding:5px 10px}.maps span{display:none}#tc [data-k=gun]{bottom:104px}#ro{font-size:32px}#bd{top:max(16px,env(safe-area-inset-top));right:210px;font-size:11px;min-width:120px;padding:2px 6px}}
 </style></head><body data-s="load">
 <canvas id="c"></canvas>
-<div id="hud" dir="rtl"><div id="cr"><i></i><i></i><i></i><i></i></div><div id="hm"></div>
-<div class="tl"><div>شەپۆل<b id="wv"></b></div><div>کوشتن<b id="kl"></b></div><div>خال<b id="sc"></b></div></div>
+<div id="hud" dir="rtl"><div id="scope" hidden></div><div id="tg" dir="rtl"></div><div id="bd"></div><div id="fd"></div><div id="down"><div id="dt"></div><div id="dn"></div></div><div id="cr"><i></i><i></i><i></i><i></i></div><div id="hm"></div>
+<div class="tl"><div><span id="wl">شەپۆل</span><b id="wv"></b></div><div>کوشتن<b id="kl"></b></div><div>خال<b id="sc"></b></div></div>
 <div id="lvl"><div class="lv" dir="ltr"></div><div class="lab" id="ln"></div></div><button id="pz">ڕاوەستە</button>
-<div class="bl">ساخلەمی<div class="bar"><i id="hp"></i></div></div><div class="br"><b id="am"></b><span id="rs"></span></div>
+<div class="bl">ساخلەمی<div class="bar"><i id="hp"></i></div></div><div class="br"><span id="wn"></span><b id="am"></b><span id="rs"></span></div>
 <div id="rl" hidden>پڕدبیت…</div><div id="bn"></div>
-<div id="tc"><div id="jb"><div id="jk"></div></div><button data-k="fire">تەقە</button><button data-k="ads">نیشان</button><button data-k="rel">پڕکرن</button><button data-k="jump">باز</button></div></div>
-<section class="scr" id="menu"><div><h1>چیایێ سەرمایێ</h1><p>ڕۆبۆت ل ناڤ مژێ دهێن و بتنێ چاڤێن وان یێن سۆر دیار دبن. پێنج شەپۆلان خۆ ڕابگرە.</p><button class="go" id="st">دەست پێ بکە</button></div>
+<div id="tc"><div id="jb"><div id="jk"></div></div><button data-k="fire">تەقە</button><button data-k="ads">نیشان</button><button data-k="gun">چەک</button><button data-k="rel">پڕکرن</button><button data-k="jump">باز</button></div></div>
+<section class="scr" id="menu"><div><h1>چیایێ سەرمایێ</h1><p>ڕۆبۆت ل ناڤ مژێ دهێن و بتنێ چاڤێن وان یێن سۆر دیار دبن. پێنج شەپۆلان خۆ ڕابگرە، ب تنێ یان د گەڵ هەڤالان، یان شەڕێ هەڤالێن خۆ بکە.</p><div class="row"><button class="go" id="st">ب تنێ یاری بکە</button><button class="go" id="mu" style="background:var(--ink)">د گەڵ هەڤالان</button></div></div>
+<div><div class="lab">ماپ</div><div class="maps"></div></div>
 <div class="foot"><div><div class="lab">ئاستێ گرافیکێ: هەمان یاری، شەش دیمەن</div><div class="lv" dir="ltr"></div></div>
-<div class="keys"><span><b>W A S D</b>لڤین</span><span><b>Shift</b>بەزین</span><span><b>Space</b>بازدان</span><span><b>R</b>پڕکرن</span><span><b>کلیکا چەپێ</b>تەقە</span><span><b>کلیکا ڕاستێ</b>نیشان</span><span><b>0–5</b>گرافیک</span><span><b>P</b>ڕاوەستان</span></div></div></section>
+<div class="keys"><span><b>W A S D</b>لڤین</span><span><b>Shift</b>بەزین</span><span><b>Space</b>بازدان</span><span><b>R</b>پڕکرن</span><span><b>کلیکا چەپێ</b>تەقە</span><span><b>کلیکا ڕاستێ</b>نیشان</span><span><b>Q</b>گوهۆڕینا چەکی</span><span><b>0–5</b>گرافیک</span><span><b>P</b>ڕاوەستان</span></div></div></section>
 <section class="scr" id="pause"><h2>ڕاوەستایی</h2><div class="set"><label for="vo">دەنگ</label><input id="vo" type="range" min="0" max="100"><label for="se">هەستیاریا ماوسی</label><input id="se" type="range" min="5" max="100"><label for="qu">کوالێتی</label><select id="qu"><option value="0">سڤک (موبایل)</option><option value="1">ناڤین</option><option value="2">بلند</option></select></div><div><div class="lab">ئاستێ گرافیکێ</div><div class="lv" dir="ltr"></div></div><div class="row"><button class="go" id="co">بەردەوام بە</button><button class="sec" id="rp">ژ نوی</button><button class="sec" id="mn">دەستپێک</button></div></section>
-<section class="scr" id="end"><h2 id="et"></h2><p id="ed"></p><div class="nums"><div>خال<b id="es"></b></div><div>کوشتن<b id="ek"></b></div><div>باشترین<b id="eb"></b></div></div><div class="row"><button class="go" id="re">دووبارە یاری بکە</button><button class="sec" id="go" hidden>بەردەوام بە بێ دوماهی</button></div></section>
+<section class="scr" id="end"><h2 id="et"></h2><p id="ed"></p><div id="fb" hidden></div><div class="nums" id="nums"><div>خال<b id="es"></b></div><div>کوشتن<b id="ek"></b></div><div>باشترین<b id="eb"></b></div></div><div class="row"><button class="go" id="re">دووبارە یاری بکە</button><button class="sec" id="go" hidden>بەردەوام بە بێ دوماهی</button><button class="sec" id="mn4">دەستپێک</button></div></section>
+<section class="scr" id="multi"><h2>د گەڵ هەڤالان</h2><div class="two"><div><label class="lab" for="nm">ناڤێ تە</label><input id="nm" maxlength="14" autocomplete="off"></div><div></div>
+<div><div class="lab">تو ژوورێ چێکە و کۆدی بۆ هەڤالان بهنێرە</div><button class="go" id="mk">ژوورەکێ چێکە</button></div><div><label class="lab" for="cd">یان کۆدێ هەڤالێ خۆ بنڤیسە</label><div class="row" style="flex-wrap:nowrap"><input id="cd" maxlength="5" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="go" id="jn">بچۆ&nbsp;ژوور</button></div></div></div><p id="er" role="status"></p><div class="row"><button class="sec" id="mn2">دەستپێک</button></div></section>
+<section class="scr" id="lobby"><div><div class="lab">کۆدێ ژوورێ</div><div class="row" style="align-items:center"><span id="ro"></span><button class="sec" id="cp">لینکی کۆپی بکە</button></div></div><div><div class="lab">یاریکەر</div><ul id="pl"></ul></div><div><div class="lab">جورێ یاریێ</div><div class="seg" id="md"></div></div><div id="gl"><div class="lab">چەند کوشتن بۆ سەرکەفتنێ؟</div><div class="seg" id="gs"></div></div><div><div class="lab">ماپ</div><div class="maps"></div></div><div class="row"><button class="go" id="sg">دەست پێ بکە</button><p id="wt" hidden>خودانێ ژوورێ دێ یاریێ دەست پێ کەت.</p><button class="sec" id="mn3">دەرکەڤە</button></div></section>
 <div id="load"><p id="lt">چیا دهێنە چێکرن</p><div class="bar"><i id="lb"></i></div></div>
 <script type="module">
 /*GAME*/
