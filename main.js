@@ -198,7 +198,7 @@ const credit=head=>{kills++;score+=head?150:100;giveAmmo(.5);play('kill');hud();
 function kill(b,d,head,mine=true){if(b.dead)return;b.dead=.0001;if(mine)credit(head);const fx=-Math.sin(b.yaw),fz=-Math.cos(b.yaw);let dir=d.x*fx+d.z*fz>.15?-1:1;
  // no falling through a wall: the free side wins
  const room=k=>ray(v1.set(b.x,b.y+.9,b.z),v2.set(-fx*k,0,-fz*k),1.9)[0];if(room(dir)<1.8&&room(-dir)>room(dir))dir=-dir;const hx=b.x-fx*dir*1.5,hz=b.z-fz*dir*1.5;fallStart(b,dir,clamp(Math.atan2(floorAt(hx,hz,b.y+.3)-b.y,1.5),-.5,.5));
- {const p=new V3(),q=new THREE.Quaternion();b.G.decompose(p,q,v1);b.deb={p,q,v:new V3(d.x*1.2+rr(-.8,.8),rr(.6,1.6),d.z*1.2+rr(-.8,.8)),w:new V3(rr(-3,3),rr(-2,2),rr(-3,3)),r:0};}play('fall',panOf(b.x,b.z),Math.hypot(b.x-pl.x,b.z-pl.z));if(b.av)return;
+ {const p=new V3(),q=new THREE.Quaternion();b.G.decompose(p,q,v1);b.deb={p,q,v:new V3(fx*.7+rr(-.2,.2),rr(-.1,.15),fz*.7+rr(-.2,.2)),w:new V3(fz*1.5,rr(-.6,.6),-fx*1.5).multiplyScalar(rr(.7,1.2)),r:0};}play('fall',panOf(b.x,b.z),Math.hypot(b.x-pl.x,b.z-pl.z));if(b.av)return;
  if(!net.on&&left<=0&&robots.every(q=>q.dead)){slow=ft<28?.6:0;slowCd=6;}hud();}
 const panOf=(x,z)=>{const a=Math.atan2(x-pl.x,-(z-pl.z))+pl.yaw;return Math.sin(a)*.85;};
 
@@ -294,7 +294,7 @@ function sync(){const toy=LEVEL<1;for(const m of realG)m.visible=!toy;for(const 
  for(const p of parts){const f=p.l/p.m;const a=p.k===0?p.a*Math.min(1,f*1.6)*Math.min(1,(1-f)*12+.25):p.k===1?Math.min(1,f*2):f;put(p.x,p.y,p.z,p.s,p.vx,p.vy,p.vz,p.st,p.r,p.G,p.b,a,p.k,p.ro+(p.k?0:(1-f)*.7));}
  for(const b of bullets)put(b.x-b.dx*.7,b.y-b.dy*.7,b.z-b.dz*.7,.016,b.dx,b.dy,b.dz,.75,10,2.6,.7,ts<.5?.35:1,1,0);
  // a small red lamp on the vest, so that they can be found in the fog
- if(LEVEL>2)for(const b of robots)if(!b.dead){v3.set(-.11,.27,-.17).applyMatrix4(b.M[1]);v1.copy(cam.position).sub(v3).normalize();if(v1.x*-Math.sin(b.yaw)+v1.z*-Math.cos(b.yaw)>-.1){v3.addScaledVector(v1,.10);put(v3.x,v3.y,v3.z,.05+b.aim*.03,0,0,0,0,1.5,.08,.04,.6,4,0);}}
+ if(LEVEL>2)for(const b of robots)if(!b.dead){v3.set(-.11,.27,-.17).applyMatrix4(b.M[1]);v1.copy(cam.position).sub(v3).normalize();if(v1.x*-Math.sin(b.yaw)+v1.z*-Math.cos(b.yaw)>-.1){const q=sst(6,16,v3.distanceTo(cam.position));if(q>0){v3.addScaledVector(v1,.10);put(v3.x,v3.y,v3.z,.05+b.aim*.03,0,0,0,0,1.5*q,.08*q,.04*q,.6*q,4,0);};}}
  g.instanceCount=i;for(const k of['iP','iV','iC','iK'])g.attributes[k].needsUpdate=true;}
 let lastBin=[1e9,0];
 function bins(){if(Math.hypot(cam.position.x-lastBin[0],cam.position.z-lastBin[1])<2.5)return;lastBin=[cam.position.x,cam.position.z];const c=[0,0,0];let a=0,b=0;for(const t of trees){const d=Math.hypot(t.x-lastBin[0],t.z-lastBin[1])*Q.lk;mt.compose(v1.set(t.x,t.y,t.z),qt.setFromEuler(eu.set(0,t.a,0)),v2.setScalar(t.s));if(d<87&&c[t.k]<160)nearT[t.k].setMatrixAt(c[t.k]++,mt);if(d>62&&d<220)cards.setMatrixAt(a++,mt);if(d>180)bills.setMatrixAt(b++,mt);}nearT.forEach((m,i)=>{m.count=c[i];m.instanceMatrix.needsUpdate=true;});cards.count=a;bills.count=b;cards.instanceMatrix.needsUpdate=bills.instanceMatrix.needsUpdate=true;}
@@ -390,7 +390,7 @@ const turn=(a,b,k)=>{const d=((b-a+Math.PI)%6.28318+6.28318)%6.28318-Math.PI;ret
 function glide(b,dt){const k=1-Math.exp(-dt*13),ox=b.x,oz=b.z;b.x+=(b.tx-b.x)*k;b.z+=(b.tz-b.z)*k;b.yaw=turn(b.yaw,b.tyaw,k);const v=Math.hypot(b.x-ox,b.z-oz)/dt;b.vx=(b.x-ox)/dt;b.vz=(b.z-oz)/dt;b.mv+=(clamp(v/1.6,0,1)-b.mv)*(1-Math.exp(-dt*7));const o=b.ph;b.ph+=v*dt*2.8;return Math.floor(b.ph/Math.PI)!==Math.floor(o/Math.PI);}
 const foots=(b)=>{b.foot^=1;const q=b.foot?.12:-.12;stamp(b.x+Math.cos(b.yaw)*q,b.z-Math.sin(b.yaw)*q,b.yaw,.13,.30);play('rstep',panOf(b.x,b.z),Math.hypot(b.x-pl.x,b.z-pl.z));};
 function puppet(b,dt){b.tg=nearest(b.x,b.z);if(glide(b,dt))foots(b);b.y+=(floorAt(b.x,b.z,b.y)-b.y)*(1-Math.exp(-dt*14));b.aim+=((b.taim||0)-b.aim)*(1-Math.exp(-dt*9));pose(b);}
-function friend(m,dt){if(m.dead){if(m.deb&&m.dead<14)brain(m,dt,false);return;}m.hit*=Math.exp(-dt*7);m.heat*=Math.exp(-dt*3);m.hot+=dt;if(glide(m,dt)&&Math.abs(m.y-Land.at(m.x,m.z))<.6)foots(m);m.y+=(m.ty-m.y)*(1-Math.exp(-dt*16));m.aim+=((m.hot<1.5?1:.35)-m.aim)*(1-Math.exp(-dt*12));pose(m);}
+function friend(m,dt){if(m.dead){if(m.deb&&m.dead<14)brain(m,dt,false);return;}m.hit*=Math.exp(-dt*7);m.heat*=Math.exp(-dt*3);m.hot+=dt;if(glide(m,dt)&&Math.abs(m.y-Land.at(m.x,m.z))<.6)foots(m);m.y+=(m.ty-m.y)*(1-Math.exp(-dt*16));m.aim+=((m.hot<1.5?1:0)-m.aim)*(1-Math.exp(-dt*12));pose(m);}
 function theirShot(m){m.hot=0;m.heat=1;m.aim=1;const w=WPN[m.w],p=m.mz.clone(),c=Math.cos(m.el),d=new V3(-Math.sin(m.yaw)*c,Math.sin(m.el),-Math.cos(m.yaw)*c);const[t,n]=ray(p,d,140);puff({k:2,x:p.x,y:p.y,z:p.z,s:.38,l:.05,r:26,G:13,b:5});light(3,p.x,p.y,p.z,[40,20,8],.06);puff({k:1,x:p.x+d.x,y:p.y+d.y,z:p.z+d.z,vx:d.x*200,vy:d.y*200,vz:d.z*200,s:.010,l:Math.min(.14,t/200),dr:1,r:9,G:5,b:1.6,st:.012});if(n)impact(p.x+d.x*t,p.y+d.y*t,p.z+d.z*t,n);play('shot',panOf(m.x,m.z),Math.hypot(m.x-pl.x,m.z-pl.z),w.snd);}
 function netStep(dt){if(down>0&&live){down-=dt;$('dn').textContent=fa(Math.max(1,Math.ceil(down)));if(down<=0)respawn();}
  if(net.host&&live){if(mode==='coop'){if(down>0&&![...mates.values()].some(m=>m.ok&&!m.dead)){ev('w','lose');end(false);}}else{const w=winner();if(w!==null){lob.ph='over';lob.win=String(w);over();}}}

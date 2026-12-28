@@ -23,20 +23,24 @@ function arm(M,i,h,K,S,W){d.copy(W).sub(S);const L=clamp(d.length(),.12,(K.up+K.
  c.copy(S).addScaledVector(d,k).addScaledVector(pole,hh);b.copy(S).sub(c).normalize();frame(M[i],S,b,pole);b.copy(S).addScaledVector(d,L);b.subVectors(c,b).normalize();frame(M[i+1],c,b,pole);
  a.set(0,-K.fore,0).applyMatrix4(M[i+1]);M[h].setPosition(a);}
 const hand=(y,x)=>{const Y=new V3(...y).normalize().negate(),X=new V3(...x);X.addScaledVector(Y,-X.dot(Y)).normalize();return new M4().makeBasis(X,Y,new V3().crossVectors(X,Y));};
-const HR=hand([-.12,-.42,-.9],[1,0,0]),HL=hand([.55,.12,-.83],[.25,1,0]),HP=hand([.35,-.25,-.9],[-.8,.5,0]);
+const HR=hand([-.12,-.42,-.9],[1,0,0]),HL=hand([.80,.10,-.55],[.05,1,0]),HP=hand([.35,-.25,-.9],[-.8,.5,0]);
 export function pose(p,K,G,el,time){const M=p.M,w=p.mv,s=Math.sin(p.ph),co=Math.cos(p.ph),am=p.aim,hf=p.hit,id=1-w,br=Math.sin(time*1.6+p.sd*9)*.012;
  root.compose(a.set(p.x,p.y,p.z),q1.setFromEuler(eu.set(0,p.yaw,0)),ONE);
- const lf=(.06+.52*s)*w+.30*id,lk=(.16+.85*Math.max(0,co))*w+.34*id,rf=(.06-.52*s)*w-.15*id,rk=(.16+.85*Math.max(0,-co))*w+.24*id;
+ // which way the feet go: forwards, backwards or sideways, seen from the body; and how fast
+ {const X=p.x-(p.ox??p.x),Z=p.z-(p.oz??p.z),v=Math.hypot(X,Z)*60;p.ox=p.x;p.oz=p.z;p.sv=(p.sv||0)+((v>12?0:v)-(p.sv||0))*.12;let F=1,A=0;if(v>.25&&v<12){const S=Math.sin(p.yaw),C=Math.cos(p.yaw),f=-(X*S+Z*C),r=X*C-Z*S;F=f<-.25*Math.hypot(f,r)?-1:1;A=clamp(Math.atan2(r*F,Math.abs(f)),-1,1);p.sw=(p.sw??1)+(F-(p.sw??1))*.14;p.hy=(p.hy||0)+(A-(p.hy||0))*.12;}}
+ const run=clamp((p.sv-2)/2.4,0,1),sw=(p.sw??1)*(.50+.18*run),hy=(p.hy||0)*w,kb=.80+.55*run;
+ const lf=(.07+sw*s)*w+.30*id,lk=(.17+kb*Math.max(0,co))*w+.34*id,rf=(.07-sw*s)*w-.15*id,rk=(.17+kb*Math.max(0,-co))*w+.24*id;
  const hip=K.ankle+Math.max(K.thigh*Math.cos(lf)+K.shin*Math.cos(lf-lk),K.thigh*Math.cos(rf)+K.shin*Math.cos(rf-rk))-.006;
- const tw=-.22-.30*am;at(M[0],root,a.set(0,hip,0),-.05*w,tw*.45*id+s*.12*w,co*.03*w);
- at(M[1],M[0],K.spine,-.10-.12*w-.05*am+br+hf*.22,tw-(tw*.45*id)-s*.14*w+(p.hx||0)*hf*.8,0);
- at(M[2],root,a.copy(K.neck).applyMatrix4(M[1]).applyMatrix4(t2.copy(root).invert()),el*.75-.03+hf*.25,Math.sin(time*.5+p.sd*20)*.25*(1-am)*id,-.10*am);
- for(const[i,h,u,v,o]of[[7,K.hipL,lf,lk,.05],[10,K.hipR,rf,rk,-.05]]){at(M[i],root,a.set(h.x,hip+h.y,h.z),u,0,-o*id);at(M[i+1],M[i],a.set(0,-K.thigh,0),-v,0,0);at(M[i+2],M[i+1],a.set(0,-K.shin,0),v-u-Math.max(0,i===7?co:-co)*.35*w,-tw*(i===7?0:.7)*-id,0);}
+ const tw=-.22-.30*am,pr=tw*.45*id+s*.12*w*(p.sw??1)-hy*.6,lean=-.10-(.08+.14*run)*w*(p.sw??1)-.10*am;at(M[0],root,a.set(0,hip,0),-.05*w,pr,co*.03*w);
+ at(M[1],M[0],K.spine,lean+br+hf*.22,tw-pr+(p.hx||0)*hf*.8,0);
+ // aiming, the cheek comes down to the stock
+ at(M[2],root,a.copy(K.neck).add(b.set(.018*am,-.022*am,-.018*am)).applyMatrix4(M[1]).applyMatrix4(t2.copy(root).invert()),el*.75-.03-.06*am+hf*.25,Math.sin(time*.5+p.sd*20)*.22*(1-am)*id-.05*am,-.16*am);
+ for(const[i,h,u,v,o]of[[7,K.hipL,lf,lk,.05],[10,K.hipR,rf,rk,-.05]]){at(M[i],root,a.set(h.x*Math.cos(hy)+h.z*Math.sin(hy),hip+h.y,h.z*Math.cos(hy)+h.x*Math.sin(hy)),u,-hy,-o*id);at(M[i+1],M[i],a.set(0,-K.thigh,0),-v,0,0);at(M[i+2],M[i+1],a.set(0,-K.shin,0),v-u-Math.max(0,i===7?co:-co)*.35*w,-tw*(i===7?0:.7)*-id+hy*.35,0);}
  // the gun: in the shoulder, or low across the chest
- a.copy(K.shR).add(b.set(-.055,.015+.055*am-.09*(1-am),-.085-.02*(1-am))).applyMatrix4(M[1]);q1.setFromEuler(eu.set(el,p.yaw,0));q2.setFromEuler(eu.set(-.62+s*.03*w,p.yaw+.62+co*.04*w,.10));q2.slerp(q1,am*am*(3-2*am));
+ a.copy(K.shR).add(b.set(-.050,.015+.085*am-.075*(1-am),-.095-.035*(1-am))).applyMatrix4(M[1]);q1.setFromEuler(eu.set(el,p.yaw,0));q2.setFromEuler(eu.set(-.50+s*.03*w,p.yaw+.66+co*.04*w,.10));q2.slerp(q1,am*am*(3-2*am));
  b.set(0,G.by,G.bz-p.heat*.03).applyQuaternion(q2);p.G.compose(a.sub(b),q2,ONE);
  t2.copy(p.G).multiply(HR);a.set(.030,.080,.012).applyMatrix4(t2);b.set(0,G.gy,G.gz).applyQuaternion(q2);M[14].copy(t2);const WR=a.clone().add(b);
- t2.copy(p.G).multiply(G.small?HP:HL);a.set(-.045,.075,0).applyMatrix4(t2);b.set(0,G.fy,G.fz).applyQuaternion(q2);M[13].copy(t2);const WL=a.clone().add(b);
+ t2.copy(p.G).multiply(G.small?HP:HL);a.set(-.042,.070,0).applyMatrix4(t2);b.set(0,G.fy,G.fz).applyQuaternion(q2);M[13].copy(t2);const WL=a.clone().add(b);
  const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),side=(x,y,z)=>pole.set(cy*x+sy*z,y,-sy*x+cy*z);
  side(.75,-1,.25);arm(M,5,14,K,b.copy(K.shR).applyMatrix4(M[1]).clone(),WR);side(-.55,-1,.05);arm(M,3,13,K,b.copy(K.shL).applyMatrix4(M[1]).clone(),WL);
  p.mz.set(0,G.mz[0],G.mz[1]).applyMatrix4(p.G);}

@@ -206,7 +206,7 @@ void main(){float M=floor(vM.x+.5),ed=vM.y;vec3 N=normalize(vN);if(!gl_FrontFaci
  if(M==11.&&uL>.5){float a=needle(vU);if(dist<45.&&a<.5)discard;}
  bool man=M>19.5;vec3 body=vec3(0);float skin=0.;
  if(man){vec3 uv=vec3(vU,vI.x);vec3 t=uL<4.5?textureLod(uPeoC,uv,uL<1.5?5.:3.5).rgb:texture(uPeoC,uv).rgb;body=pow(t,vec3(2.2));skin=M<20.5?1.:smoothstep(.14,.26,t.r-t.b);
-  float g=dot(body,vec3(.3,.6,.1));vec3 cl=vI.w<.5?mix(body,vec3(g),.6)*vec3(.50,.45,.38):vI.w<1.5?body*vec3(.62,.80,1.12):body*vec3(1.05,.70,.58);body=mix(cl,body,skin);
+  float g=dot(body,vec3(.3,.6,.1));vec3 cl=vI.w<.5?mix(body,vec3(g),.7)*vec3(.98,.84,.62):vI.w<1.5?body*vec3(.62,.80,1.12):body*vec3(1.05,.70,.58);body=mix(cl,body,skin);
   if(vM.y>.115&&vM.y<.185){body=(vI.w>.5&&vI.w<1.5?vec3(.02,.13,.50):vec3(.50,.018,.012))*(.6+1.6*sqrt(g));skin=0.;}}
  if(uL<.5){gl_FragColor=vec4((man?body*1.5:vC)*(.66+.46*max(dot(N,normalize(vec3(.5,.8,.35))),0.)),1.);if(M==13.)gl_FragColor.rgb=vC;return;}
  vec3 e=vec3(0);
