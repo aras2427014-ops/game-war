@@ -20,7 +20,7 @@ To get a public link: repository Settings > Pages > Source: GitHub Actions, then
 - `page.html`, `shaders.js`, `models.js`, `world.js`, `audio.js`, `net.js`, `guns.js`, `main.js`: the source that `build.mjs` joins into `index.html`.
 - `shot.js`: plays a recorded run in a headless browser and saves any LEVEL, for example `node shot.js out run,fog,ads 0,3,5 1280 720` (needs Playwright).
 - `scenes.js`: the recorded runs, including `play` (wins the game) and `die`.
-- `test/solo.js`, `test/multiplayer.js`: a bot plays every map; three players play a whole match.
+- `test/draw.js`: draws kills, debris and every gun on a map. `test/solo.js`, `test/multiplayer.js`: a bot plays every map; three players play a whole match.
 - `tools/guns.py`: turns the downloaded `.glb` guns into `guns.js`.
 - `levels.jpg`: the graphics levels side by side.
 
