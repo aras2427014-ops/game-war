@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl"><head><meta charset="utf-8"><title>چیایێ سەرمایێ</title>
+<meta name="claude:search" content="A first person shooter that runs in the browser, in Badini Kurdish. The player holds a snowy mountain ridge against five waves of robots in rolling fog. Keys 0 to 5 switch the graphics live from flat toy shapes to a realistic winter sunrise. Also: FPS, 3D game, three.js, robot shooter, graphics levels demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fdf6ee;--red:#ff4a2e;--dk:#0d1320}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{position:fixed;inset:0;overflow:hidden;background:#1a2233;color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.scr{position:absolute;inset:0;display:none;padding:max(24px,env(safe-area-inset-top)) max(clamp(20px,5vw,72px),env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(clamp(20px,5vw,72px),env(safe-area-inset-left));overflow:auto}
+body[data-s=menu] #menu,body[data-s=pause] #pause,body[data-s=dead] #end,body[data-s=win] #end{display:flex}
+#menu{flex-direction:column;justify-content:space-between;gap:24px;background:linear-gradient(270deg,#0a1020d0,#0a102070 38%,#0a102000 66%),linear-gradient(0deg,#0a1020b0,#0a102000 34%)}
+h1{font-weight:900;font-size:clamp(46px,9vw,112px);line-height:1.12;max-width:7em;text-shadow:0 2px 30px #0a102080}
+h2{font-weight:900;font-size:clamp(38px,6vw,64px);line-height:1.15}
+#menu p{font-size:19px;max-width:26em;margin:8px 0 24px;text-shadow:0 1px 8px #000a}
+.go{background:var(--red);color:#160500;font-weight:900;font-size:21px;padding:10px 38px;min-height:58px;border-radius:4px}.go:hover{background:#ff6a4c}
+.sec{padding:8px 22px;background:#fdf6ee22;border-radius:4px;font-weight:600}.sec:hover{background:#fdf6ee3a}
+.keys{display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px;font-size:15px;justify-content:start}.keys b{direction:ltr;display:inline-block;font-weight:600;color:#fff;margin-left:7px}.keys span{opacity:.86;white-space:nowrap}
+.lv{display:flex;gap:3px;max-width:680px}.lv button{flex:1 1 0;min-width:0;background:#0a102088;padding:5px 2px;line-height:1.35;border-bottom:3px solid #fdf6ee44}.lv b{display:block;font-size:20px;font-weight:900}.lv span{font-size:13px}.lv button:hover{background:#0a1020c8}.lv [aria-pressed=true]{background:var(--ink);color:var(--dk);border-color:var(--red)}
+.lab{font-size:15px;font-weight:600;margin-bottom:6px}
+.foot{display:flex;gap:28px 48px;align-items:end;flex-wrap:wrap}.foot>div:first-child{flex:1 1 420px}
+#pause,#end{flex-direction:column;justify-content:center;gap:18px;background:#0a1020b8}
+.row{display:flex;gap:12px;flex-wrap:wrap}.set{display:grid;grid-template-columns:auto minmax(120px,260px);gap:10px 18px;align-items:center;justify-content:start}.set select{font-size:16px;background:#0a1020;border:1px solid #fdf6ee66;padding:8px;border-radius:4px;min-height:44px}.set input{accent-color:var(--red);min-height:44px;width:100%}
+.nums{display:flex;gap:36px}.nums b{display:block;font-size:38px;font-weight:900;line-height:1.2}
+#hud{display:none;position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 5px #000b}body[data-s=play] #hud{display:block}
+#cr{position:absolute;left:50%;top:50%;--g:6px}#cr i{position:absolute;background:#fff;box-shadow:0 0 0 1px #000a}#cr i:nth-child(1),#cr i:nth-child(2){width:2px;height:8px;left:-1px}#cr i:nth-child(1){bottom:var(--g)}#cr i:nth-child(2){top:var(--g)}#cr i:nth-child(3),#cr i:nth-child(4){height:2px;width:8px;top:-1px}#cr i:nth-child(3){right:var(--g)}#cr i:nth-child(4){left:var(--g)}
+#hm{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;background:linear-gradient(45deg,#0000 47%,#fff 47% 53%,#0000 53%),linear-gradient(-45deg,#0000 47%,#fff 47% 53%,#0000 53%);-webkit-mask:radial-gradient(circle,#0000 5px,#000 6px);mask:radial-gradient(circle,#0000 5px,#000 6px)}#hm.hd{background:linear-gradient(45deg,#0000 45%,var(--red) 45% 55%,#0000 55%),linear-gradient(-45deg,#0000 45%,var(--red) 45% 55%,#0000 55%)}
+.tl{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:flex;gap:26px}.tl div{font-size:14px;line-height:1.3}.tl b{display:block;font-size:25px;font-weight:900}
+.bl{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));width:min(230px,34vw)}.bar{height:8px;background:#0008;margin-top:4px}.bar i{display:block;height:100%;background:var(--ink);margin-right:0}
+.br{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:max(22px,env(safe-area-inset-left));direction:ltr;display:flex;align-items:baseline;gap:10px}.br b{font-size:52px;font-weight:900;line-height:1}.br b.low{color:var(--red)}.br span{font-size:22px;opacity:.85}
+#lvl{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));pointer-events:auto;width:min(300px,44vw)}#lvl span{display:none}#lvl .lab{text-align:left;margin:4px 0 0;font-size:14px}
+#rl{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-weight:600}
+#bn{position:absolute;top:21%;left:0;right:0;text-align:center;opacity:0;transition:opacity .5s}#bn.on{opacity:1}#bn b{display:block;font-size:clamp(32px,5vw,54px);font-weight:900;line-height:1.2}#bn span{font-size:19px}
+#load{position:absolute;inset:0;background:#c8b8a8;color:#241a16;display:none;flex-direction:column;justify-content:flex-end;padding:clamp(24px,6vw,80px);background:linear-gradient(#5d7594,#d8b795 62%,#f3dcc0 63%,#e8ebf0 64%,#aab7cb)}body[data-s=load] #load{display:flex}#load .bar{max-width:520px;background:#241a1633}#load .bar i{width:0;background:#241a16}
+.tl,.bl,.br{background:#0a1020a6;padding:7px 15px;border-radius:4px}#lvl .lv button{background:#0a1020c0}#lvl .lv [aria-pressed=true]{background:var(--ink)}#lvl .lab{display:inline-block;background:#0a1020a6;padding:1px 9px}#bn{background:linear-gradient(90deg,#0a102000,#0a102099 30% 70%,#0a102000);padding:8px 0}#rl{background:#0a1020a6;padding:3px 14px;border-radius:4px}
+#tc,#pz{display:none}.touch #tc,.touch #pz{display:block}.touch .keys{display:none}
+#tc button{position:absolute;pointer-events:auto;border-radius:50%;background:#0a102066;border:2px solid #fdf6eeaa;font-weight:600;font-size:14px;width:62px;height:62px;touch-action:none}#tc button.on{background:var(--ink);color:var(--dk)}
+#tc [data-k=fire]{width:88px;height:88px;right:30px;bottom:70px;background:#ff4a2eaa}#tc [data-k=ads]{right:132px;bottom:66px}#tc [data-k=rel]{right:112px;bottom:140px}#tc [data-k=jump]{right:34px;bottom:172px}
+.touch .bl{right:50%;transform:translateX(50%);bottom:max(10px,env(safe-area-inset-bottom));width:150px;padding:3px 12px 9px;font-size:13px}.touch .br{left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);padding:3px 12px}.touch .br b{font-size:26px}.touch .br span{font-size:16px}.touch #ln{display:none}
+#jb{position:absolute;left:auto;right:auto;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #fdf6ee88;opacity:.35;left:100px;top:calc(100% - 130px)}#jk{position:absolute;inset:32px;border-radius:50%;background:#fdf6eeaa}
+#pz{position:absolute;top:max(76px,calc(env(safe-area-inset-top) + 60px));left:20px;pointer-events:auto;background:#0a102088;padding:4px 14px;font-size:14px}
+@media(orientation:portrait){#tc button{translate:0 -84px}}
+@media(max-width:700px){.keys{grid-template-columns:repeat(2,auto)}.tl{gap:14px}.tl b{font-size:20px}#menu p{font-size:17px}.lv span{font-size:11.5px}#lvl{top:74px}.touch #pz{top:140px}}
+@media(max-height:480px){h1{font-size:44px}#menu p{margin:2px 0 10px}.lv span{display:none}#tc [data-k=fire]{bottom:34px}#tc [data-k=ads]{bottom:30px}#tc [data-k=rel]{bottom:104px}#tc [data-k=jump]{bottom:136px}}
+</style></head><body data-s="load">
+<canvas id="c"></canvas>
+<div id="hud" dir="rtl"><div id="cr"><i></i><i></i><i></i><i></i></div><div id="hm"></div>
+<div class="tl"><div>شەپۆل<b id="wv"></b></div><div>کوشتن<b id="kl"></b></div><div>خال<b id="sc"></b></div></div>
+<div id="lvl"><div class="lv" dir="ltr"></div><div class="lab" id="ln"></div></div><button id="pz">ڕاوەستە</button>
+<div class="bl">ساخلەمی<div class="bar"><i id="hp"></i></div></div><div class="br"><b id="am"></b><span id="rs"></span></div>
+<div id="rl" hidden>پڕدبیت…</div><div id="bn"></div>
+<div id="tc"><div id="jb"><div id="jk"></div></div><button data-k="fire">تەقە</button><button data-k="ads">نیشان</button><button data-k="rel">پڕکرن</button><button data-k="jump">باز</button></div></div>
+<section class="scr" id="menu"><div><h1>چیایێ سەرمایێ</h1><p>ڕۆبۆت ل ناڤ مژێ دهێن و بتنێ چاڤێن وان یێن سۆر دیار دبن. پێنج شەپۆلان خۆ ڕابگرە.</p><button class="go" id="st">دەست پێ بکە</button></div>
+<div class="foot"><div><div class="lab">ئاستێ گرافیکێ: هەمان یاری، شەش دیمەن</div><div class="lv" dir="ltr"></div></div>
+<div class="keys"><span><b>W A S D</b>لڤین</span><span><b>Shift</b>بەزین</span><span><b>Space</b>بازدان</span><span><b>R</b>پڕکرن</span><span><b>کلیکا چەپێ</b>تەقە</span><span><b>کلیکا ڕاستێ</b>نیشان</span><span><b>0–5</b>گرافیک</span><span><b>P</b>ڕاوەستان</span></div></div></section>
+<section class="scr" id="pause"><h2>ڕاوەستایی</h2><div class="set"><label for="vo">دەنگ</label><input id="vo" type="range" min="0" max="100"><label for="se">هەستیاریا ماوسی</label><input id="se" type="range" min="5" max="100"><label for="qu">کوالێتی</label><select id="qu"><option value="0">سڤک (موبایل)</option><option value="1">ناڤین</option><option value="2">بلند</option></select></div><div><div class="lab">ئاستێ گرافیکێ</div><div class="lv" dir="ltr"></div></div><div class="row"><button class="go" id="co">بەردەوام بە</button><button class="sec" id="rp">ژ نوی</button><button class="sec" id="mn">دەستپێک</button></div></section>
+<section class="scr" id="end"><h2 id="et"></h2><p id="ed"></p><div class="nums"><div>خال<b id="es"></b></div><div>کوشتن<b id="ek"></b></div><div>باشترین<b id="eb"></b></div></div><div class="row"><button class="go" id="re">دووبارە یاری بکە</button><button class="sec" id="go" hidden>بەردەوام بە بێ دوماهی</button></div></section>
+<div id="load"><p id="lt">چیا دهێنە چێکرن</p><div class="bar"><i id="lb"></i></div></div>
+<script type="module">
+/*GAME*/
+</script></body></html>

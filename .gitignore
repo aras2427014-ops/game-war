@@ -1,0 +1,5 @@
+index.html
+out/
+node_modules/
+.env*
+*.zip
