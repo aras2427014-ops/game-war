@@ -1,7 +1,7 @@
 const go=n=>{for(let i=0;i<n;i++)G.step(1/60*G.st().ts);};
 const face=(x,y,z)=>{const p=G.pl,dx=x-p.x,dz=z-p.z;p.yaw=Math.atan2(-dx,-dz);p.pitch=Math.atan2(y-p.y-1.66,Math.hypot(dx,dz));};
 const near=()=>G.robots().filter(b=>!b.dead).sort((a,b)=>Math.hypot(a.x-G.pl.x,a.z-G.pl.z)-Math.hypot(b.x-G.pl.x,b.z-G.pl.z))[0];
-const start=()=>{G.reset();G.show('play');};
+const start=()=>{G.reset();G.gun_(true);G.show('play');};
 const scenes={
  menu(){},
  play(){ // a simple player that wins the whole game
@@ -24,5 +24,15 @@ const scenes={
  top(){start();go(2);G.fog(0,175);G.gun_(false);G.pl.x=G.pl.px=0;G.pl.z=G.pl.pz=-22;G.pl.y=G.pl.py=30;G.pl.yaw=0;G.pl.pitch=-.85;},
  mid(){start();go(2);G.fog(0,175);G.pl.x=G.pl.px=9;G.pl.z=G.pl.pz=-43;G.pl.yaw=.6;G.pl.pitch=.02;},
  ...Object.fromEntries([1,2,3,4,5].flatMap(i=>[['g'+i,()=>{start();go(5);G.fog(0,175);G.pick(i);go(60);}],['a'+i,()=>{start();go(5);G.fog(0,175);G.pick(i);go(40);G.input.ads=1;go(70);}],['f'+i,()=>{start();go(5);G.fog(0,175);G.pick(i);go(60);G.input.fire=1;go(1);G.input.fire=0;}]])),
+ // the four soldiers side by side: aiming, waiting, walking, and falling
+ men(){start();go(3);G.fog(0,175);G.gun_(false);for(let i=0;i<4;i++)G.addRobot(G.pl.x-1.8+i*1.2,G.pl.z-2.5,{still:1,sd:(i+.5)/4,aim:[1,0,1,.0][i],mv:[0,0,0,1][i],ph:1,w:[1,1,2,1][i],yaw:Math.PI+[0,.3,-.7,1.2][i]});go(3);G.pl.yaw=0;G.pl.pitch=-.22;},
+ side(){start();go(3);G.fog(0,175);G.gun_(false);for(let i=0;i<4;i++)G.addRobot(G.pl.x-1.8+i*1.2,G.pl.z-2.5,{still:1,sd:(i+.5)/4,aim:1,mv:0,w:[0,3,4,5][i],yaw:Math.PI/2+i*.4});go(3);G.pl.yaw=0;G.pl.pitch=-.22;},
+ fall(){start();go(3);G.fog(0,175);G.gun_(false);for(let i=0;i<4;i++)G.addRobot(G.pl.x-2.4+i*1.6,G.pl.z-3.2,{still:1,sd:(i+.5)/4,aim:1,w:1,yaw:Math.PI+.2});go(2);G.robots().slice(-4).forEach((b,i)=>{G.kill(b,{x:0,z:i%2?1:-1},0);go([14,14,22,60][i]);});G.pl.yaw=0;G.pl.pitch=-.35;},
+ // close to the hands, from both sides and from the front
+ ...Object.fromEntries([0,1,2,3,4,5].flatMap(w=>[0,1,2].map(k=>['h'+w+k,()=>{start();go(3);G.fog(0,175);G.addRobot(G.pl.x,G.pl.z-1.25,{still:1,sd:.1,aim:1,w,yaw:[Math.PI/2,-Math.PI/2,Math.PI*.9][k]});go(2);G.gun_(false);G.pl.yaw=[-.25,.25,0][k];G.pl.pitch=-.18;}]))),
+ far(){start();go(3);G.fog(0,175);for(let i=0;i<4;i++)G.addRobot(G.pl.x-4+i*2.6,G.pl.z-6-i*2,{still:1,sd:(i+.5)/4,aim:i&1,w:1,mv:i>1?1:0,ph:i});go(2);G.gun_(false);G.pl.yaw=0;G.pl.pitch=-.12;},
+ // faces and team colours
+ face(){start();go(3);G.fog(0,175);for(let i=0;i<4;i++){G.addRobot(G.pl.x-.95+i*.62,G.pl.z-1.05,{still:1,sd:(i+.5)/4,aim:0,w:1,el:0,yaw:Math.PI});}go(2);G.gun_(false);G.pl.yaw=0;G.pl.pitch=-.02;},
+ team(){start();go(3);G.fog(0,175);G.addRobot(G.pl.x-2,G.pl.z-3,{still:1,sd:.1,aim:0,w:1,yaw:2.6});G.addRobot(G.pl.x,G.pl.z-3,{still:1,sd:.4,av:1,pid:'a',tm:0,aim:.4,w:0,el:0,mv:1,ph:.6,yaw:2.2});G.mode('team');G.addRobot(G.pl.x+1.8,G.pl.z-3,{still:1,sd:.6,av:1,pid:'d',tm:1,aim:1,w:2,el:0,mv:1,ph:2.2,yaw:3.6});go(1);G.gun_(false);G.pl.yaw=0;G.pl.pitch=-.18;},
  bot(){start();go(3);G.fog(0,175);G.addRobot(G.pl.x+.3,G.pl.z-2.6);go(3);G.pl.yaw=0;G.pl.pitch=-.10;}
 };
