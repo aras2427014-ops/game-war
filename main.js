@@ -3,7 +3,7 @@ import * as S from './shaders.js';
 import * as Mo from './models.js';
 import {MAP,N,pathX,pathY,base,buildLand,sunHeights,MAPS,setMap,HALF,CZ} from './world.js';
 import {GUNS} from './guns.js';
-import {JOINTS,SK,bodies,skins,bones,pose as bend,fallStart,fallPose} from './soldiers.js';
+import {JOINTS,SK,bodies,skins,bones,ownArms,viewArms,pose as bend,fallStart,fallPose} from './soldiers.js';
 import {net,ev,send,join,leave,newCode,cleanCode,inArtifact} from './net.js';
 import {snd,audioOn,setVol,play,windLevel} from './audio.js';
 
@@ -71,7 +71,7 @@ const stQ=[],mt=new M4(),mt2=new M4(),qt=new THREE.Quaternion(),eu=new THREE.Eul
 const stamp=(x,z,yaw,w,l,t=0)=>stQ.push([x,z,yaw,w,l,t]);
 function flushStamps(){if(!stQ.length)return;let n=0;while(stQ.length&&n<ST){const[x,z,y,w,l,t]=stQ.shift(),c=Math.cos(y),s=Math.sin(y);mt.set(c*w,-s*l,0,x, 0,0,0,0, -s*w,-c*l,0,z, 0,0,0,1);stM.setMatrixAt(n,mt);stG.attributes.iT.array[n++]=t;}stM.count=n;stM.instanceMatrix.needsUpdate=true;stG.attributes.iT.needsUpdate=true;renderer.setRenderTarget(trackRT);renderer.render(stScene,mapCam);}
 
-const MAXR=10,ROWS=MAXR*2+16,men=[],arms=[],boneD=new Float32Array(ROWS*JOINTS*3*4),joints=()=>({M:Array.from({length:JOINTS},()=>new M4()),G:new M4(),mz:new V3()});
+const MAXR=10,ROWS=MAXR*2+16,men=[],arms=[],boneD=new Float32Array((ROWS+1)*JOINTS*3*4),joints=()=>({M:Array.from({length:JOINTS},()=>new M4()),G:new M4(),mz:new V3()});
 let nearT=[],cards,bills,toyT,impRT,partM,snowM,gun,casM,bulM;const NT=touch?700:1500;
 
 let MP=MAPS[0],mapIx=-1,mapM=[],SP=[];
@@ -115,12 +115,12 @@ async function build(){const r=Mo.rng(43);
  for(let i=0;i<8;i++){const m=mat(S.TERR_VERT,S.TERR_FRAG,{},{uC:u(new THREE.Vector2()),uS:u(.125*2**i),uHC:u(new THREE.Vector2()),uHS:u(i?32*.125*2**(i-1):0)});terrMats.push(m);const q=new THREE.Mesh(i?g1:g0,m);q.frustumCulled=false;q.renderOrder=10+i;scene.add(q);}
  await buildMap(CAP?.map||0);
  // people: four soldiers, near and far, bent on the graphics card
- {const t=new THREE.DataTexture(boneD,JOINTS*3,ROWS,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;U.uBones.value=t;const[c,n]=await skins(touch&&quality<1);U.uPeoC.value=c;U.uPeoN.value=n;await tick(2,.9);
+ {const t=new THREE.DataTexture(boneD,JOINTS*3,ROWS+1,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;U.uBones.value=t;const[c,n]=await skins(touch&&quality<1);U.uPeoC.value=c;U.uPeoN.value=n;await tick(2,.9);
   for(const lods of bodies())men.push(lods.map(g=>{const m=inst(g,ROWS,scene,{dyn:true});for(let i=0;i<ROWS;i++)m.setMatrixAt(i,mt.identity());return m;}));}
  {const b=new Mo.B();b.mt(9,.62,.38,.14).at().lathe([[0,-.0225],[.0048,-.0225],[.0048,-.021],[.0040,-.020],[.0048,-.0185],[.0048,.012],[.0032,.016],[.0032,.0225],[.0026,.0225],[.0026,-.01],[0,-.01]],16);casM=inst(b,40,scene,{dyn:true,shadow:false});
   const c=new Mo.B();c.mt(9,.62,.25,.12).at(0,0,0,-Math.PI/2).lathe([[0,-.10],[.030,-.10],[.036,-.09],[.040,-.06],[.040,-.03],[.0375,-.027],[.0375,-.02],[.040,-.017],[.040,.03],[.036,.07],[.027,.11],[.014,.14],[.004,.153],[0,.155]],36);bulM=inst(c,40,scene,{dyn:true,shadow:false});}
  // the rifle has its own small scene and camera
- const RF=Mo.rifle();gun={g:new THREE.Group(),real:new THREE.Group(),toy:new THREE.Group()};wscene.add(gun.g);gun.g.add(gun.real,gun.toy);const wm=(b,p)=>{const m=new THREE.Mesh(b.geo(),objMat);m.frustumCulled=false;p.add(m);return m;};gun.body=wm(RF.body,gun.real);gun.mag=wm(RF.mag,gun.real);gun.lh=wm(RF.lh,gun.real);gun.rh=wm(RF.rh,gun.real);wm(RF.toy,gun.toy);gun.glass=new THREE.Mesh(RF.glass.geo(),glassMat);gun.glass.frustumCulled=false;gun.glass.renderOrder=5;gun.real.add(gun.glass);gun.tris=RF.body.tris+RF.mag.tris;for(const w of WPN){let g;if(GUNS[w.id])g=gunGeo(GUNS[w.id]);else{g=new THREE.BufferGeometry();const A=RF.body.geo(),C=RF.mag.geo();C.translate(0,0,.115);for(const k in A.attributes){const x=A.attributes[k],y=C.attributes[k],f=new Float32Array(x.array.length+y.array.length);f.set(x.array);f.set(y.array,x.array.length);g.setAttribute(k,new THREE.BufferAttribute(f,x.itemSize));}}g.translate(0,w.gy||0,w.gz||0);arms.push(inst(g,ROWS,scene,{dyn:true}));}
+ const RF=Mo.rifle();gun={g:new THREE.Group(),real:new THREE.Group(),toy:new THREE.Group()};wscene.add(gun.g);gun.g.add(gun.real,gun.toy);const wm=(b,p)=>{const m=new THREE.Mesh(b.geo(),objMat);m.frustumCulled=false;p.add(m);return m;};gun.body=wm(RF.body,gun.real);gun.mag=wm(RF.mag,gun.real);gun.lh=wm(RF.lh,gun.real);gun.rh=wm(RF.rh,gun.real);gun.lh.visible=gun.rh.visible=false;gun.arms=inst(ownArms(),1,wscene,{dyn:true});gun.arms.setMatrixAt(0,new M4());gun.arms.geometry.attributes.iData.array.set([1,ROWS,0,1]);gun.arms.count=1;gun.J=joints().M;gun.L=new V3();wm(RF.toy,gun.toy);gun.glass=new THREE.Mesh(RF.glass.geo(),glassMat);gun.glass.frustumCulled=false;gun.glass.renderOrder=5;gun.real.add(gun.glass);gun.tris=RF.body.tris+RF.mag.tris;for(const w of WPN){let g;if(GUNS[w.id])g=gunGeo(GUNS[w.id]);else{g=new THREE.BufferGeometry();const A=RF.body.geo(),C=RF.mag.geo();C.translate(0,0,.115);for(const k in A.attributes){const x=A.attributes[k],y=C.attributes[k],f=new Float32Array(x.array.length+y.array.length);f.set(x.array);f.set(y.array,x.array.length);g.setAttribute(k,new THREE.BufferAttribute(f,x.itemSize));}}g.translate(0,w.gy||0,w.gz||0);arms.push(inst(g,ROWS,scene,{dyn:true}));}
  gun.base=[gun.body,gun.mag,gun.glass];gun.alt=WPN.map(w=>{if(!GUNS[w.id])return null;const m=new THREE.Mesh(gunGeo(GUNS[w.id]),objMat);m.frustumCulled=false;m.visible=false;m.position.set(0,w.gy||0,w.gz||0);gun.g.add(m);return m;});
  // particles and falling snow
  {const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);for(const[n,k]of[['iP',4],['iV',4],['iC',4],['iK',2]]){const a=new THREE.InstancedBufferAttribute(new Float32Array(PMAX*k),k);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);}
@@ -188,7 +188,9 @@ function ray(o,d,max){let t=max,n=null;for(const c of COL){const ex=c.x-o.x,ez=c
 
 // ---------- people ----------
 // how a gun sits in the hands: b butt, g grip, f front hand
-const HOLD=[[-.02,.20,-.075,.03,-.02,-.22],[.04,.22,0,-.04,.07,-.38],[.04,.18,0,-.03,.04,-.29],[-.02,.19,.012,-.045,0,-.38],[.02,.27,-.01,-.02,.02,-.33],[.06,.44,0,-.02,-.02,-.02]].map((h,i)=>({by:h[0],bz:h[1],gy:h[2],gz:h[3],fy:h[4],fz:h[5],small:i===5,mz:WPN[i].mz}));
+// where the left hand takes the magazine: y, z
+const MAGP=[[-.11,.12],[-.11,-.22],[-.10,-.16],[-.04,-.12],[-.05,-.12],[-.12,-.01]];
+const HOLD=[[-.02,.20,-.075,.03,-.02,-.22],[.04,.22,0,-.04,.07,-.38],[.04,.18,0,-.03,.04,-.29],[-.02,.19,-.022,-.030,0,-.38],[.02,.27,-.01,-.02,.02,-.33],[.06,.44,0,-.02,-.02,-.02]].map((h,i)=>({by:h[0],bz:h[1],gy:h[2],gz:h[3],fy:h[4],fz:h[5],small:i===5,mz:WPN[i].mz}));
 const face4=b=>b.who??=b.av?[...b.pid].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0&3:b.sd*4|0;
 function pose(b){const g=b.tg||pl;bend(b,SK[face4(b)],HOLD[b.w]||HOLD[1],b.el??clamp(Math.atan2(g.y+1.35-(b.y+1.5),Math.hypot(g.x-b.x,g.z-b.z)),-.9,.9)*b.aim,simT);}
 const HITS=[[2,0,.115,-.01,.135,3],[1,0,.24,0,.20,1],[1,0,.05,0,.18,1],[0,0,0,0,.17,1],[7,0,-.2,0,.10,.6],[8,0,-.2,0,.08,.6],[10,0,-.2,0,.10,.6],[11,0,-.2,0,.08,.6],[3,0,-.14,0,.07,.5],[4,0,-.14,0,.06,.5],[5,0,-.14,0,.07,.5],[6,0,-.14,0,.06,.5]];
@@ -224,7 +226,7 @@ function step(dt){simT+=dt;simN++;const play_=state==='play'||net.on&&live&&stat
  for(const l of lights)l.t=Math.max(0,l.t-dt);for(const k of[8,9])push[k].t=Math.max(0,push[k].t-dt*.35);
  shake*=Math.exp(-dt*6);hitM=Math.max(0,hitM-dt*5);
  // the fog rolls in from far to near, then swallows the robots one after another
- const on=play_&&waveT>1.2&&(left>0||robots.some(b=>!b.dead));if(versus()&&play_){fogA_=MP.fog;front=-12;}else if(on){fogA_=MP.arena?Math.max(.35,MP.fog*2):1;front+=(-12-front)*(1-Math.exp(-dt*1.9));}else if(state!=='menu'||CAP){fogA_=Math.max(0,fogA_-dt*.28);if(fogA_<=0)front=175;}
+ const on=play_&&waveT>1.2&&(left>0||robots.some(b=>!b.dead));if(versus()&&play_){fogA_=MP.fog;front=-12;}else if(on){fogA_=MP.arena?Math.max(.10,MP.fog*.6):.15;front+=(-12-front)*(1-Math.exp(-dt*1.9));}else if(state!=='menu'||CAP){fogA_=Math.max(0,fogA_-dt*.28);if(fogA_<=0)front=175;}
 }
 function waves(dt){waveT+=dt;const al=robots.filter(b=>!b.dead).length;if(left>0){spawnT-=dt;if(spawnT<=0&&al<Math.min(MAXR-3,3+wave)){spawn();left--;spawnT=left&&al<2?.5:rr(1.4,3);hud();}}else if(!al&&!wp.clear){wp.clear=2.8;giveAmmo(3);banner('شەپۆلا '+wave+' ب دوماهی هات','فیشەک بۆ هەمی چەکان');ev('w','c',wave);}
  if(wp.clear){wp.clear-=dt;if(wp.clear<=0){wp.clear=0;if(wave===5&&!endless){if(net.on)ev('w','win');end(true);}else{nextWave();banner('شەپۆلا '+wave,'');play('wave');ev('w','n',wave);}}}
@@ -279,14 +281,14 @@ function view(a){const f=clamp(a,0,1);eye.set(mix(pl.px,pl.x,f),mix(pl.py,pl.y,f
  const idle=simT*1.3,k=wp.kick,R=wp.rel>0?1-wp.rel/w.rel:0,dr=sst(0,.38,wp.draw||0),rl=sst(0,.14,R)*(1-sst(.84,1,R)),sw=wp.sw,port=cam.aspect<1?.055:0;
  const x=mix(.115-port,0,A)+Math.cos(b)*.007*sp*(1-A*.8)+clamp(wp.rx,-.03,.03)-rl*.01-sw*.035,y=-dr*.22+mix(-.125,w.ay,A)+Math.sin(b*2)*.007*sp*(1-A*.8)+Math.sin(idle)*.0016*(1-A)+clamp(wp.ry,-.02,.02)-sw*.035+rl*.02-pl.land*.2,z=mix(w.id==='pistol'?-.40:w.id==='smg'?-.35:w.i?-.30:-.36,w.az,A)+k*.024;
  v1.set(x,y,z).applyQuaternion(cam.quaternion).add(cam.position);gun.g.position.copy(v1);gun.g.quaternion.copy(cam.quaternion).multiply(qt.setFromEuler(eu.set(k*.022*(1-A*.7)+rl*.30-dr*.7-sw*.26+clamp(-wp.ry,-.03,.03),mix(.055,0,A)+rl*.18+sw*.55+clamp(wp.rx,-.05,.05)*1.5,mix(-.02,0,A)-rl*.42+sw*.18+Math.cos(b)*.012*sp*(1-A))));
- const md=sst(.16,.30,R)*(1-sst(.42,.60,R));gun.mag.position.set(-.02*md,-.30*md,.115+.06*md);gun.mag.rotation.set(-.3*md,0,.2*md);const hd=R>0?sst(.08,.18,R)*(1-sst(.62,.74,R)):0,bl=R>0?sst(.74,.80,R)*(1-sst(.88,.96,R)):0;gun.lh.position.set(-.015*hd-.02*bl-.02*md,mix(w.lh?w.lh[0]:-.012,-.095,hd)-.30*md+.05*bl,(w.lh?w.lh[1]:-.165)+(w.id==='pistol'?.08:.30)*hd+.05*md+.12*bl);gun.lh.rotation.set(0,0,.3*hd);gun.rh.position.set(0,-.006,-.004);
+ const md=sst(.16,.30,R)*(1-sst(.42,.60,R));gun.mag.position.set(-.02*md,-.30*md,.115+.06*md);gun.mag.rotation.set(-.3*md,0,.2*md);const hd=R>0?sst(.08,.18,R)*(1-sst(.62,.74,R)):0,bl=R>0?sst(.74,.80,R)*(1-sst(.88,.96,R)):0;{const H=HOLD[W_.i],mg=MAGP[W_.i];gun.L.set(-.02*bl-.02*md,(mg[0]-H.fy)*hd-.28*md+.06*bl,(mg[1]-H.fz)*hd+.05*md+.12*bl);gun.g.updateMatrixWorld(true);viewArms(gun.J,SK[1],H,gun.g.matrixWorld,cam.matrixWorld,gun.L);}
 }
 const tm=new M4(),zero=new M4().makeScale(0,0,0);
 function sync(){const toy=LEVEL<1;for(const m of realG)m.visible=!toy;for(const m of toyG)m.visible=toy;gun.real.visible=!toy;gun.toy.visible=toy;
  const all=mates.size?[...robots,...[...mates.values()].filter(m=>m.ok&&(!m.dead||m.deb&&m.dead<8))]:robots;let row=0;const far=touch?9:15;for(const l of men)l[0].count=l[1].count=0;for(const a of arms)a.count=0;
  for(const b of all){if(row>=ROWS)break;const c=face4(b),sink=b.dead>11?(b.dead-11)*.15:0;bones(boneD,row,b,SK[c],sink);const m=men[c][Math.hypot(b.x-cam.position.x,b.z-cam.position.z)*cam.fov/72>far?1:0];m.geometry.attributes.iData.array.set([c,row,b.hit,b.av?(foe(b)?2:1):0],m.count++*4);row++;
   const a=arms[b.w]||arms[1];if(b.dead&&b.deb){tm.compose(b.deb.p,b.deb.q,ONE);tm.elements[13]-=sink;}else tm.copy(b.G);a.setMatrixAt(a.count,tm);a.geometry.attributes.iData.array.set([b.sd,0,0,0],a.count++*4);}
- U.uBones.value.needsUpdate=true;for(const l of men)for(const m of l)m.geometry.attributes.iData.needsUpdate=true;for(const a of arms){a.instanceMatrix.needsUpdate=true;a.geometry.attributes.iData.needsUpdate=true;}
+ gun.arms.visible=!toy;bones(boneD,ROWS,{M:gun.J},SK[1],0);U.uBones.value.needsUpdate=true;for(const l of men)for(const m of l)m.geometry.attributes.iData.needsUpdate=true;for(const a of arms){a.instanceMatrix.needsUpdate=true;a.geometry.attributes.iData.needsUpdate=true;}
  shells.forEach((s,i)=>{tm.compose(s.p,s.q,ONE);casM.setMatrixAt(i,tm);});casM.count=toy?0:shells.length;casM.instanceMatrix.needsUpdate=true;
  let n=0;for(const b of bullets){if(n>=40)break;v1.set(b.x,b.y,b.z);v2.set(b.dx,b.dy,b.dz);tm.compose(v1,qt.setFromUnitVectors(v3.set(0,0,-1),v2),ONE);bulM.setMatrixAt(n++,tm);}bulM.count=n;bulM.instanceMatrix.needsUpdate=true;
  // particles to the graphics card

@@ -1,15 +1,17 @@
 // The people in the game: a textured body bent by 15 joints, two hands on the gun, and a fall.
 import * as THREE from 'three';
-import {PEOPLE} from './people.js';
+import {PEOPLE,HANDS} from './people.js';
 const V3=THREE.Vector3,M4=THREE.Matrix4,Qn=THREE.Quaternion,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 // 0 pelvis 1 chest 2 head | left 3 upper arm 4 forearm | right 5 6 | left 7 thigh 8 shin 9 foot | right 10 11 12 | hands 13 left 14 right
 export const JOINTS=15;
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 export const SK=PEOPLE.map(P=>{const o=P.j.map(q=>new V3(q[0],q[1],q[2])),inv=P.j.map(q=>new M4().set(q[3],q[6],q[9],q[0],q[4],q[7],q[10],q[1],q[5],q[8],q[11],q[2],0,0,0,1).invert()),d=(a,b)=>o[a].distanceTo(o[b]),r=(a,b)=>o[a].clone().sub(o[b]);
  return{inv,ankle:o[9].y,thigh:d(7,8),shin:d(8,9),hipL:r(7,0),hipR:r(10,0),spine:r(1,0),neck:r(2,1),shL:r(3,1),shR:r(5,1),up:d(3,4),fore:d(4,13)};});
-export function bodies(){return PEOPLE.map(P=>{const mk=ix=>{const g=new THREE.BufferGeometry(),a=(n,v,k,z)=>g.setAttribute(n,new THREE.BufferAttribute(v,k,z)),n4=new Int8Array(un(P.n)),b=new Uint8Array(un(P.a)),ps=new Int16Array(un(P.p)),p=new Float32Array(ps.length),m=new Uint8Array(b.length*4),n=new Int8Array(n4.length);
+const mesh=P=>{const mk=ix=>{const g=new THREE.BufferGeometry(),a=(n,v,k,z)=>g.setAttribute(n,new THREE.BufferAttribute(v,k,z)),n4=new Int8Array(un(P.n)),b=new Uint8Array(un(P.a)),ps=new Int16Array(un(P.p)),p=new Float32Array(ps.length),m=new Uint8Array(b.length*4),n=new Int8Array(n4.length);
   for(let i=0;i<p.length;i++)p[i]=ps[i]/1e4;for(let i=0;i<b.length;i++){n[i*4]=n4[i*4];n[i*4+1]=n4[i*4+1];n[i*4+2]=n4[i*4+2];m[i*4]=20+n4[i*4+3];m[i*4+1]=b[i];}
-  a('position',p,3);a('normal',n,4,true);a('uv',new Uint16Array(un(P.u)),2,true);a('aBI',new Uint8Array(un(P.b)),4);a('aBW',new Uint8Array(un(P.w)),4,true);a('aPx',m,4);g.setIndex(new THREE.BufferAttribute(new Uint16Array(un(ix)),1));return g;};return[mk(P.i),mk(P.l)];});}
+  a('position',p,3);a('normal',n,4,true);a('uv',new Uint16Array(un(P.u)),2,true);a('aBI',new Uint8Array(un(P.b)),4);a('aBW',new Uint8Array(un(P.w)),4,true);a('aPx',m,4);g.setIndex(new THREE.BufferAttribute(new Uint16Array(un(ix)),1));return g;};return[mk(P.i),mk(P.l)];};
+export const bodies=()=>PEOPLE.map(mesh);
+export const ownArms=()=>mesh(HANDS)[0];
 async function sheets(key,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(size*size*4*PEOPLE.length);
  for(let i=0;i<PEOPLE.length;i++){const im=new Image();im.src='data:image/webp;base64,'+PEOPLE[i][key];await im.decode();x.drawImage(im,0,0,size,size);D.set(x.getImageData(0,0,size,size).data,i*size*size*4);}
  const t=new THREE.DataArrayTexture(D,size,size,PEOPLE.length);t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null;};return t;}
@@ -44,6 +46,12 @@ export function pose(p,K,G,el,time){const M=p.M,w=p.mv,s=Math.sin(p.ph),co=Math.
  const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),side=(x,y,z)=>pole.set(cy*x+sy*z,y,-sy*x+cy*z);
  side(.75,-1,.25);arm(M,5,14,K,b.copy(K.shR).applyMatrix4(M[1]).clone(),WR);side(-.55,-1,.05);arm(M,3,13,K,b.copy(K.shL).applyMatrix4(M[1]).clone(),WL);
  p.mz.set(0,G.mz[0],G.mz[1]).applyMatrix4(p.G);}
+
+// the player's own two arms, from shoulders beside the camera to the gun T. L: how far the left hand has left the gun, in gun space
+export function viewArms(M,K,G,T,C,L){q2.setFromRotationMatrix(T);
+ for(const[i,h,H,X,Y,Z,x,y,z,s]of[[5,14,HR,.030,.080,.012,0,G.gy,G.gz,1],[3,13,G.small?HP:HL,-.042,.070,0,L.x,G.fy+L.y,G.fz+L.z,-1]]){M[h].multiplyMatrices(T,H);const w=new V3(X,Y,Z).applyMatrix4(t2.copy(M[h]).setPosition(0,0,0)).add(b.set(x,y,z).applyMatrix4(T)),S=new V3(s*.20,-.27,.10).applyMatrix4(C);
+  // never pulled off the gun: a shoulder that is too far away comes closer
+  const r=(K.up+K.fore)*.97,l=S.distanceTo(w);if(l>r)S.lerp(w,1-r/l);pole.set(s*.8,-1,.2).transformDirection(C);arm(M,i,h,K,S,w);}}
 
 // a body going down: knees give way, then it tips over and lies along the ground. dir 1 backwards, -1 forwards
 export function fallStart(p,dir,slope){p.fall={dir,slope,M:p.M.map(m=>{const o=new V3(),q=new Qn();m.decompose(o,q,a);return[o,q];}),side:p.sd<.5?-1:1};}
